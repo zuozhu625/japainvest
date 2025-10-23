@@ -1,0 +1,1817 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 文章表
+model Article {
+  id          String   @id @default(cuid())
+  title       String
+  content     String
+  summary     String?
+  slug        String   @unique
+  category    String   // crypto-news, stock-news, expert-insight
+  subcategory String?  // 子分类
+  language    String   @default("ja") // 语言代码
+  status      String   @default("published") // draft, published, archived
+  featured    Boolean  @default(false) // 是否为特色文章
+  viewCount   Int      @default(0)
+  
+  // SEO相关
+  metaTitle       String?
+  metaDescription String?
+  keywords        String[]
+  
+  // 内容相关
+  imageUrl        String?
+  imageAlt        String?
+  readingTime     Int? // 预计阅读时间（分钟）
+  
+  // 市场相关
+  marketTrend     String? // up, down, neutral
+  priceTarget     Decimal? @db.Decimal(15, 8)
+  riskLevel       String? // low, medium, high
+  
+  // 交易符号相关
+  symbol          String? // BTC, ETH, AAPL, 7203等
+  sector          String? // 行业分类（仅股票）
+  companyName     String? // 公司名称（仅股票）
+  externalId      String? // 外部系统ID
+  url             String? // 原文链接
+  source          String? // 数据来源
+  
+  // 关联
+  authorId    String
+  author      Author   @relation(fields: [authorId], references: [id])
+  tags        Tag[]    @relation("ArticleTags")
+  
+  // 时间戳
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  
+  @@map("articles")
+  @@index([category, status, publishedAt])
+  @@index([slug])
+  @@index([authorId])
+  @@index([symbol, category])
+  @@index([sector, category])
+  @@index([externalId])
+}
+
+// 作者表
+model Author {
+  id          String @id @default(cuid())
+  name        String
+  email       String @unique
+  bio         String?
+  avatar      String?
+  title       String? // 职位头衔
+  company     String? // 公司
+  expertise   String[] // 专业领域
+  socialLinks Json? // 社交媒体链接
+  verified    Boolean @default(false) // 是否认证专家
+  
+  // 统计
+  articleCount Int @default(0)
+  totalViews   Int @default(0)
+  
+  // 关联
+  articles Article[]
+  analyses Analysis[]
+  
+  // 时间戳
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("authors")
+}
+
+// 标签表
+model Tag {
+  id          String @id @default(cuid())
+  name        String @unique
+  slug        String @unique
+  description String?
+  color       String? // 标签颜色
+  category    String? // 标签分类
+  
+  // 统计
+  articleCount Int @default(0)
+  
+  // 关联
+  articles Article[] @relation("ArticleTags")
+  
+  // 时间戳
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("tags")
+}
+
+// 分析报告表
+model Analysis {
+  id          String @id @default(cuid())
+  title       String
+  content     String
+  summary     String?
+  type        String // crypto-analysis, stock-analysis
+  symbol      String // BTC, ETH, AAPL, TSLA等
+  symbolName  String // Bitcoin, Ethereum, Apple Inc.等
+  
+  // 分析结果
+  recommendation String? // buy, sell, hold
+  priceTarget    Decimal? @db.Decimal(15, 8)
+  currentPrice   Decimal? @db.Decimal(15, 8)
+  targetDate     DateTime?
+  confidence     Int? // 置信度 0-100
+  riskLevel      String? // low, medium, high
+  
+  // AI分析相关
+  aiModel        String? // 使用的AI模型
+  dataSource     String[] // 数据来源
+  
+  // 市场数据
+  marketCap      Decimal? @db.Decimal(20, 2)
+  volume24h      Decimal? @db.Decimal(20, 2)
+  priceChange24h Decimal? @db.Decimal(10, 4)
+  
+  // 技术指标
+  technicalIndicators Json?
+  
+  // 关联
+  authorId String?
+  author   Author? @relation(fields: [authorId], references: [id])
+  
+  // 外部系统相关
+  externalId String? // 外部系统ID
+  analysisData Json? // 分析过程数据（重命名）
+  
+  // 状态
+  status    String @default("active") // active, archived
+  featured  Boolean @default(false)
+  viewCount Int @default(0)
+  
+  // 时间戳
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  @@map("analysis")
+  @@index([type, symbol, status])
+  @@index([recommendation, publishedAt])
+  @@index([externalId])
+  @@index([authorId, type])
+}
+
+// 市场数据表（第二阶段）
+model MarketData {
+  id       String @id @default(cuid())
+  symbol   String
+  name     String
+  type     String // crypto, stock
+  
+  // 价格数据
+  price         Decimal @db.Decimal(15, 8)
+  priceUsd      Decimal? @db.Decimal(15, 8)
+  marketCap     Decimal? @db.Decimal(20, 2)
+  volume24h     Decimal? @db.Decimal(20, 2)
+  change24h     Decimal? @db.Decimal(10, 4)
+  changePercent Decimal? @db.Decimal(10, 4)
+  
+  // 技术指标
+  high24h Decimal? @db.Decimal(15, 8)
+  low24h  Decimal? @db.Decimal(15, 8)
+  
+  // 额外数据
+  extraData Json?
+  
+  // 数据源
+  source    String
+  sourceId  String?
+  
+  // 时间戳
+  timestamp DateTime @default(now())
+  createdAt DateTime @default(now())
+  
+  @@map("market_data")
+  @@unique([symbol, type, timestamp])
+  @@index([symbol, type])
+  @@index([timestamp])
+}
+
+// Webhook日志表
+model WebhookLog {
+  id        String @id @default(cuid())
+  source    String // n8n, external-api, crypto-news, stock-news
+  endpoint  String // webhook端点路径
+  payload   Json
+  status    String @default("received") // received, processed, failed
+  errorMessage String?
+  
+  // 处理结果
+  resultId   String? // 关联的记录ID
+  resultType String? // article, analysis
+  
+  // 时间戳
+  timestamp    DateTime @default(now()) // 接收时间
+  processedAt  DateTime? // 处理完成时间
+  createdAt    DateTime @default(now())
+  
+  @@map("webhook_logs")
+  @@index([source, status])
+  @@index([endpoint, status])
+  @@index([timestamp])
+  @@index([createdAt])
+}
+
+// 新闻缓存表 - 用于存储RSS抓取的原始新闻，避免重复抓取
+model NewsCache {
+  id        String @id @default(cuid())
+  title     String
+  link      String @unique // 新闻链接，用于去重
+  pubDate   DateTime // 发布时间
+  sourceName String // 来源名称
+  rssDescription String? // RSS摘要
+  sourceLanguage String @default("en") // 源语言
+  sourcePriority Int @default(3) // 来源优先级 1-3
+  freshnessScore Float @default(0) // 新鲜度分数
+  
+  // 处理状态
+  processed Boolean @default(false) // 是否已处理
+  processedAt DateTime? // 处理时间
+  
+  // 时间戳
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("news_cache")
+  @@index([processed, createdAt])
+  @@index([sourceName, processed])
+  @@index([pubDate])
+}
+
+// 数字货币数据模型
+
+// 数字货币资产维度表
+model DimCryptoAsset {
+  symbol                    String  @id
+  name                      String
+  baseChain                 String?
+  launchYear                Int?
+  isActive                  Boolean @default(true)
+  minLiquidityThreshold     Decimal @default(2000000) @db.Decimal(15, 2)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  // 关联
+  assetSectorMappings       MapAssetSector[]
+  intradayFacts            FactCryptoAssetIntraday[]
+  derivativeFacts          FactCryptoDeriv[]
+  dailyFacts               FactCryptoAssetDaily[]
+
+  @@map("dim_crypto_asset")
+}
+
+// 板块/赛道维度表
+model DimCryptoSector {
+  sectorId                  String  @id
+  sectorName                String
+  parentSectorId            String?
+  description               String?
+  sortOrder                 Int     @default(0)
+  isActive                  Boolean @default(true)
+  createdAt                 DateTime @default(now())
+
+  // 自关联
+  parentSector              DimCryptoSector? @relation("SectorHierarchy", fields: [parentSectorId], references: [sectorId])
+  childSectors              DimCryptoSector[] @relation("SectorHierarchy")
+
+  // 关联
+  assetSectorMappings       MapAssetSector[]
+  intradayFacts            FactCryptoSectorIntraday[]
+  dailyFacts               FactCryptoSectorDaily[]
+
+  @@map("dim_crypto_sector")
+}
+
+// 资产-板块映射表
+model MapAssetSector {
+  id                        Int     @id @default(autoincrement())
+  symbol                    String
+  sectorId                  String
+  weightRule                String  @default("cap_weight")
+  customWeight              Decimal @default(1.0) @db.Decimal(5, 4)
+  note                      String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimCryptoAsset            DimCryptoAsset @relation(fields: [symbol], references: [symbol])
+  dimCryptoSector           DimCryptoSector @relation(fields: [sectorId], references: [sectorId])
+
+  @@unique([symbol, sectorId])
+  @@map("map_asset_sector")
+}
+
+// 数据源维度表
+model DimSource {
+  sourceId                  String  @id
+  provider                  String
+  endpoint                  String?
+  limitPolicy               Json?
+  apiKeyRequired            Boolean @default(false)
+  isActive                  Boolean @default(true)
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  assetIntradayFacts        FactCryptoAssetIntraday[]
+  derivativeFacts          FactCryptoDeriv[]
+  exchangeFacts            FactCryptoExchangeIntraday[]
+  onchainFacts             FactCryptoOnchainIntraday[]
+  apiResponses             RawApiResponse[]
+
+  @@map("dim_source")
+}
+
+// 资产层盘中快照
+model FactCryptoAssetIntraday {
+  asOf                      DateTime
+  symbol                    String
+  priceUsd                  Decimal? @db.Decimal(20, 8)
+  mcapUsd                   Decimal? @db.Decimal(20, 2)
+  volume24hUsd              Decimal? @db.Decimal(20, 2)
+  chg1hPct                  Decimal? @db.Decimal(8, 4)
+  chg24hPct                 Decimal? @db.Decimal(8, 4)
+  chg7dPct                  Decimal? @db.Decimal(8, 4)
+  circulatingSupply         Decimal? @db.Decimal(25, 2)
+  dominancePct              Decimal? @db.Decimal(8, 4)
+  sourceId                  String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimCryptoAsset            DimCryptoAsset? @relation(fields: [symbol], references: [symbol])
+  dimSource                 DimSource? @relation(fields: [sourceId], references: [sourceId])
+
+  @@id([symbol, asOf])
+  @@map("fact_crypto_asset_intraday")
+}
+
+// 板块层盘中快照
+model FactCryptoSectorIntraday {
+  asOf                      DateTime
+  sectorId                  String
+  return1hCapw              Decimal? @db.Decimal(8, 4)
+  return24hCapw             Decimal? @db.Decimal(8, 4)
+  return7dCapw              Decimal? @db.Decimal(8, 4)
+  return1hEqw               Decimal? @db.Decimal(8, 4)
+  return24hEqw              Decimal? @db.Decimal(8, 4)
+  return7dEqw               Decimal? @db.Decimal(8, 4)
+  turnover24hUsd            Decimal? @db.Decimal(20, 2)
+  flowProxyPct              Decimal? @db.Decimal(8, 4)
+  sampleSize                Int?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimCryptoSector           DimCryptoSector? @relation(fields: [sectorId], references: [sectorId])
+
+  @@id([sectorId, asOf])
+  @@map("fact_crypto_sector_intraday")
+}
+
+// 衍生品层盘中快照
+model FactCryptoDeriv {
+  asOf                      DateTime
+  symbol                    String
+  fundingRate               Decimal? @db.Decimal(8, 6)
+  fundingNextTs             DateTime?
+  oiUsd                     Decimal? @db.Decimal(20, 2)
+  oiChg24hPct               Decimal? @db.Decimal(8, 4)
+  sourceId                  String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimCryptoAsset            DimCryptoAsset? @relation(fields: [symbol], references: [symbol])
+  dimSource                 DimSource? @relation(fields: [sourceId], references: [sourceId])
+
+  @@id([symbol, asOf])
+  @@map("fact_crypto_deriv_intraday")
+}
+
+// 交易所层盘中快照
+model FactCryptoExchangeIntraday {
+  asOf                      DateTime
+  exchangeId                String
+  spotVolume24hUsd          Decimal? @db.Decimal(20, 2)
+  derivVolume24hUsd         Decimal? @db.Decimal(20, 2)
+  openInterestUsd           Decimal? @db.Decimal(20, 2)
+  marketSharePct            Decimal? @db.Decimal(6, 4)
+  sourceId                  String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimExchange               DimExchange? @relation(fields: [exchangeId], references: [exchangeId])
+  dimSource                 DimSource? @relation(fields: [sourceId], references: [sourceId])
+
+  @@id([exchangeId, asOf])
+  @@map("fact_crypto_exchange_intraday")
+}
+
+// 交易所维度表
+model DimExchange {
+  exchangeId                String  @id
+  name                      String
+  type                      String  @default("spot")
+  country                   String?
+  isTrusted                 Boolean @default(true)
+  apiLimitPerMinute         Int     @default(60)
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  exchangeFacts            FactCryptoExchangeIntraday[]
+
+  @@map("dim_exchange")
+}
+
+// 链上/稳定币层盘中快照
+model FactCryptoOnchainIntraday {
+  asOf                      DateTime
+  metric                    String
+  asset                     String
+  valueUsd                  Decimal? @db.Decimal(20, 2)
+  valueNative               Decimal? @db.Decimal(25, 8)
+  sourceId                  String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimSource                 DimSource? @relation(fields: [sourceId], references: [sourceId])
+
+  @@id([metric, asset, asOf])
+  @@map("fact_crypto_onchain_intraday")
+}
+
+// 资产层日度归档
+model FactCryptoAssetDaily {
+  date                      DateTime @db.Date
+  symbol                    String
+  closeUsd                  Decimal? @db.Decimal(20, 8)
+  ret1dPct                  Decimal? @db.Decimal(8, 4)
+  volumeUsd                 Decimal? @db.Decimal(20, 2)
+  oiUsd                     Decimal? @db.Decimal(20, 2)
+  fundingAvg                Decimal? @db.Decimal(8, 6)
+  source                    String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimCryptoAsset            DimCryptoAsset? @relation(fields: [symbol], references: [symbol])
+
+  @@id([symbol, date])
+  @@map("fact_crypto_asset_daily")
+}
+
+// 板块层日度归档
+model FactCryptoSectorDaily {
+  date                      DateTime @db.Date
+  sectorId                  String
+  ret1dCapw                 Decimal? @db.Decimal(8, 4)
+  ret1dEqw                  Decimal? @db.Decimal(8, 4)
+  turnoverUsd               Decimal? @db.Decimal(20, 2)
+  flowProxyPct              Decimal? @db.Decimal(8, 4)
+  topGainers                Json?
+  topLosers                 Json?
+  sampleSize                Int?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimCryptoSector           DimCryptoSector? @relation(fields: [sectorId], references: [sectorId])
+
+  @@id([sectorId, date])
+  @@map("fact_crypto_sector_daily")
+}
+
+// 市场层日度归档
+model FactCryptoMarketDaily {
+  date                      DateTime @id @db.Date
+  btcDominance              Decimal? @db.Decimal(8, 4)
+  ethDominance              Decimal? @db.Decimal(8, 4)
+  stablecoinSupplyTotalUsd  Decimal? @db.Decimal(20, 2)
+  exNetflowTotalUsd         Decimal? @db.Decimal(20, 2)
+  totalMcapUsd              Decimal? @db.Decimal(25, 2)
+  totalVolumeUsd            Decimal? @db.Decimal(25, 2)
+  breadthAdvPct             Decimal? @db.Decimal(6, 4)
+  createdAt                 DateTime @default(now())
+
+  @@map("fact_crypto_market_daily")
+}
+
+// 热门币池管理
+model CryptoWatchPool {
+  symbol                    String   @id
+  poolType                  String   // hot200, emerging
+  entryDate                 DateTime
+  exitDate                  DateTime?
+  entryReason               String?  // market_cap, volume_spike, volatility
+  exitReason                String?
+  isActive                  Boolean  @default(true)
+  priority                  Int      @default(0)
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  @@map("crypto_watch_pool")
+  @@index([poolType, isActive])
+}
+
+// K线数据表
+model CryptoKline {
+  symbol                    String
+  interval                  String   // 1m, 5m, 1h, 1d
+  openTime                  DateTime
+  closeTime                 DateTime
+  open                      Decimal  @db.Decimal(20, 8)
+  high                      Decimal  @db.Decimal(20, 8)
+  low                       Decimal  @db.Decimal(20, 8)
+  close                     Decimal  @db.Decimal(20, 8)
+  volume                    Decimal  @db.Decimal(25, 8)
+  quoteVolume               Decimal? @db.Decimal(25, 8)
+  trades                    Int?
+  takerBuyVolume            Decimal? @db.Decimal(25, 8)
+  takerBuyQuoteVolume       Decimal? @db.Decimal(25, 8)
+  createdAt                 DateTime @default(now())
+
+  @@id([symbol, interval, openTime])
+  @@map("crypto_kline")
+  @@index([symbol, interval, openTime])
+}
+
+// 技术指标数据表
+model CryptoTechnicalIndicator {
+  symbol                    String
+  interval                  String   // 1h, 1d
+  timestamp                 DateTime
+  
+  // 均线指标
+  ema20                     Decimal? @db.Decimal(20, 8)
+  ema50                     Decimal? @db.Decimal(20, 8)
+  ema200                    Decimal? @db.Decimal(20, 8)
+  sma7                      Decimal? @db.Decimal(20, 8)
+  sma20                     Decimal? @db.Decimal(20, 8)
+  sma50                     Decimal? @db.Decimal(20, 8)
+  sma100                    Decimal? @db.Decimal(20, 8)
+  sma200                    Decimal? @db.Decimal(20, 8)
+  
+  // 动量指标
+  rsi14                     Decimal? @db.Decimal(6, 4)
+  macdLine                  Decimal? @db.Decimal(20, 8)
+  macdSignal                Decimal? @db.Decimal(20, 8)
+  macdHistogram             Decimal? @db.Decimal(20, 8)
+  
+  // 布林带
+  bbUpper                   Decimal? @db.Decimal(20, 8)
+  bbMiddle                  Decimal? @db.Decimal(20, 8)
+  bbLower                   Decimal? @db.Decimal(20, 8)
+  bbWidth                   Decimal? @db.Decimal(8, 6)
+  bbPercentB                Decimal? @db.Decimal(6, 4)
+  
+  // 波动率指标
+  atr14                     Decimal? @db.Decimal(20, 8)
+  relativeAtr               Decimal? @db.Decimal(6, 4)
+  
+  // 成交量指标
+  vwap                      Decimal? @db.Decimal(20, 8)
+  volumeMa20                Decimal? @db.Decimal(25, 8)
+  relativeVolume            Decimal? @db.Decimal(8, 4)
+  
+  // 其他
+  hiLoRangePct              Decimal? @db.Decimal(8, 4)
+  
+  createdAt                 DateTime @default(now())
+
+  @@id([symbol, interval, timestamp])
+  @@map("crypto_technical_indicator")
+  @@index([symbol, interval, timestamp])
+}
+
+// 扩展资产盘中快照 - 添加更多字段
+model FactCryptoAssetIntradayExtended {
+  asOf                      DateTime
+  symbol                    String
+  
+  // 基础价格数据
+  priceUsd                  Decimal? @db.Decimal(20, 8)
+  mcapUsd                   Decimal? @db.Decimal(20, 2)
+  volume24hUsd              Decimal? @db.Decimal(20, 2)
+  chg1hPct                  Decimal? @db.Decimal(8, 4)
+  chg24hPct                 Decimal? @db.Decimal(8, 4)
+  chg7dPct                  Decimal? @db.Decimal(8, 4)
+  circulatingSupply         Decimal? @db.Decimal(25, 2)
+  dominancePct              Decimal? @db.Decimal(8, 4)
+  
+  // 扩展字段
+  high24h                   Decimal? @db.Decimal(20, 8)
+  low24h                    Decimal? @db.Decimal(20, 8)
+  hiLoRangePct              Decimal? @db.Decimal(8, 4)
+  relativeVolume            Decimal? @db.Decimal(8, 4)  // 当日成交额/30日均值
+  volume30dAvg              Decimal? @db.Decimal(20, 2)
+  
+  // 流动性指标
+  bidAskSpread              Decimal? @db.Decimal(8, 6)
+  liquidityScore            Decimal? @db.Decimal(8, 4)
+  
+  // 异常标记
+  anomalyFlag               Boolean  @default(false)
+  anomalyReason             String?
+  
+  sourceId                  String?
+  createdAt                 DateTime @default(now())
+
+  @@id([symbol, asOf])
+  @@map("fact_crypto_asset_intraday_ext")
+  @@index([asOf])
+  @@index([relativeVolume])
+  @@index([hiLoRangePct])
+}
+
+// 市场总览扩展
+model FactCryptoMarketOverview {
+  asOf                      DateTime @id
+  
+  // 基础市场数据
+  totalMcapUsd              Decimal? @db.Decimal(25, 2)
+  totalVolume24hUsd         Decimal? @db.Decimal(25, 2)
+  btcDominance              Decimal? @db.Decimal(8, 4)
+  ethDominance              Decimal? @db.Decimal(8, 4)
+  
+  // 稳定币数据
+  stablecoinSupplyUsd       Decimal? @db.Decimal(20, 2)
+  stablecoinDelta24hUsd     Decimal? @db.Decimal(20, 2)
+  
+  // 市场广度
+  totalAssets               Int?
+  assetsUp                  Int?     // 上涨数量
+  assetsDown                Int?     // 下跌数量
+  assetsFlat                Int?     // 持平数量
+  breadthUpPct              Decimal? @db.Decimal(6, 4)
+  breadthDownPct            Decimal? @db.Decimal(6, 4)
+  
+  // 波动性指标
+  avgVolatility24h          Decimal? @db.Decimal(6, 4)
+  medianVolatility24h       Decimal? @db.Decimal(6, 4)
+  
+  // 成交量指标
+  volumeToMcapRatio         Decimal? @db.Decimal(8, 6)
+  
+  createdAt                 DateTime @default(now())
+
+  @@map("fact_crypto_market_overview")
+}
+
+// 交易所净流入数据
+model FactCryptoExchangeFlow {
+  asOf                      DateTime
+  exchangeId                String
+  symbol                    String
+  
+  inflowUsd                 Decimal? @db.Decimal(20, 2)
+  outflowUsd                Decimal? @db.Decimal(20, 2)
+  netflowUsd                Decimal? @db.Decimal(20, 2)
+  
+  inflowCount               Int?
+  outflowCount              Int?
+  
+  sourceId                  String?
+  createdAt                 DateTime @default(now())
+
+  @@id([exchangeId, symbol, asOf])
+  @@map("fact_crypto_exchange_flow")
+  @@index([asOf])
+  @@index([symbol, asOf])
+}
+
+// API原始响应审计
+model RawApiResponse {
+  id                        Int      @id @default(autoincrement())
+  asOf                      DateTime
+  sourceId                  String
+  endpoint                  String
+  paramsHash                String?
+  payloadJson               Json?
+  status                    Int?
+  latencyMs                 Int?
+  errorMessage              String?
+  createdAt                 DateTime @default(now())
+
+  // 关联
+  dimSource                 DimSource? @relation(fields: [sourceId], references: [sourceId])
+
+  @@map("raw_api_response")
+}
+
+// ========== 美股数据表 ==========
+
+// 美股指数维表
+model DimUsIndex {
+  id          String @id @default(cuid())
+  indexCode   String @unique // SPX, NDX, DJI, RUT, VIX
+  indexName   String
+  description String?
+  currency    String @default("USD")
+  isActive    Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  marketData  FactUsMarketOverview[]
+  
+  @@map("dim_us_index")
+}
+
+// 美股板块维表
+model DimUsSector {
+  id          String @id @default(cuid())
+  sectorId    String @unique // XLB, XLC, XLE, XLF, XLI, XLK, XLP, XLRE, XLU, XLV, XLY
+  sectorName  String
+  description String?
+  gicsCode    String? // GICS一级行业代码
+  isActive    Boolean @default(true)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  marketData  FactUsMarketOverview[]
+  stocks      DimUsStock[]
+  
+  @@map("dim_us_sector")
+}
+
+// 美股个股维表
+model DimUsStock {
+  id                String @id @default(cuid())
+  symbol            String @unique
+  name              String
+  exchange          String // NYSE, NASDAQ, ARCA
+  country           String @default("US")
+  currency          String @default("USD")
+  sectorId          String?
+  industry          String? // GICS二级行业
+  freeFloat         Decimal? @db.Decimal(20, 0) // 流通股数
+  sharesOutstanding Decimal? @db.Decimal(20, 0) // 总股本
+  isActive          Boolean @default(true)
+  watchlistVersion  String? // 观察池版本
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  sector            DimUsSector? @relation(fields: [sectorId], references: [sectorId])
+  snapshots         FactUsStockSnapshot[]
+  klines            FactUsStockKline[]
+  dailyData         FactUsStockDaily[]
+  technicals        FactUsStockTechnical[]
+  
+  @@map("dim_us_stock")
+}
+
+// 美股市场总览事实表
+model FactUsMarketOverview {
+  id                    String   @id @default(cuid())
+  asOf                  DateTime
+  
+  // 指数数据
+  indexCode             String
+  last                  Decimal? @db.Decimal(12, 4) // 最新点位
+  chgIntradayPct        Decimal? @db.Decimal(8, 4)  // 当日涨跌幅
+  turnoverUsd           Decimal? @db.Decimal(20, 2) // 成交额
+  
+  // 市场广度
+  advancers             Int?     // 上涨家数
+  decliners             Int?     // 下跌家数
+  unchanged             Int?     // 平盘家数
+  adRatio               Decimal? @db.Decimal(8, 4)  // 广度比
+  newHigh52w            Int?     // 52周新高家数
+  newLow52w             Int?     // 52周新低家数
+  
+  // ETF数据
+  etfTicker             String?
+  etfLast               Decimal? @db.Decimal(12, 4)
+  etfChgPct             Decimal? @db.Decimal(8, 4)
+  etfTurnoverUsd        Decimal? @db.Decimal(20, 2)
+  
+  // 资金流数据
+  etfFlowProxyPct       Decimal? @db.Decimal(8, 4)  // 资金流代理
+  fundFlowUsd           Decimal? @db.Decimal(20, 2) // 真实申赎
+  flowMethod            String?  // etf_flow, etf_turnover_proxy
+  
+  // 板块数据
+  sectorId              String?
+  sectorReturnCapw20m   Decimal? @db.Decimal(8, 4)  // 市值加权收益20分钟
+  sectorReturnCapw24h   Decimal? @db.Decimal(8, 4)  // 市值加权收益24小时
+  sectorReturnEqw20m    Decimal? @db.Decimal(8, 4)  // 等权收益20分钟
+  sectorReturnEqw24h    Decimal? @db.Decimal(8, 4)  // 等权收益24小时
+  sectorTurnoverUsd20m  Decimal? @db.Decimal(20, 2) // 板块成交额20分钟
+  sectorTurnoverUsd1d   Decimal? @db.Decimal(20, 2) // 板块成交额1天
+  sectorFlowProxyPct20m Decimal? @db.Decimal(8, 4)  // 板块资金热度
+  sectorAdvancers       Int?     // 板块内上涨家数
+  sectorDecliners       Int?     // 板块内下跌家数
+  
+  // 衍生品数据
+  putCallRatio          Decimal? @db.Decimal(8, 4)  // 看跌看涨比
+  iv30d                 Decimal? @db.Decimal(8, 4)  // 30天隐含波动率
+  skew25d               Decimal? @db.Decimal(8, 4)  // 25天偏度
+  
+  // 元数据
+  sourceId              String?  // 数据源标识
+  payloadHash           String?  // 原始数据哈希
+  method                String?  // 数据获取方法
+  
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  
+  // 关联
+  index                 DimUsIndex? @relation(fields: [indexCode], references: [indexCode])
+  sector                DimUsSector? @relation(fields: [sectorId], references: [sectorId])
+  
+  @@unique([indexCode, sectorId, asOf])
+  @@map("fact_us_market_overview")
+}
+
+// 美股个股快照表
+model FactUsStockSnapshot {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime
+  
+  // 价格与收益
+  last              Decimal? @db.Decimal(12, 4)
+  chgIntradayPct    Decimal? @db.Decimal(8, 4)
+  chg24hPct         Decimal? @db.Decimal(8, 4)
+  gapPct            Decimal? @db.Decimal(8, 4)  // 跳空幅度
+  
+  // 成交与流动性
+  turnoverUsd       Decimal? @db.Decimal(20, 2)
+  volume            Decimal? @db.Decimal(20, 0)
+  relativeVolume    Decimal? @db.Decimal(8, 4)  // 相对成交量
+  trades            Int?     // 成交笔数
+  
+  // 波动与区间
+  hiLoRangePct      Decimal? @db.Decimal(8, 4)  // 当日振幅
+  beta              Decimal? @db.Decimal(8, 4)  // Beta系数
+  
+  // 市值
+  mcapUsd           Decimal? @db.Decimal(20, 2) // 市值
+  sharesOutstanding Decimal? @db.Decimal(20, 0) // 流通股数
+  
+  // 榜单辅助
+  heatScore         Decimal? @db.Decimal(8, 4)  // 热度评分
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  payloadHash       String?  // 原始数据哈希
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimUsStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_us_stock_snapshot")
+}
+
+// 美股K线数据表
+model FactUsStockKline {
+  id          String   @id @default(cuid())
+  symbol      String
+  interval    String   // 5m, 1h, 1d
+  tsOpen      DateTime // K线开始时间
+  
+  open        Decimal  @db.Decimal(12, 4)
+  high        Decimal  @db.Decimal(12, 4)
+  low         Decimal  @db.Decimal(12, 4)
+  close       Decimal  @db.Decimal(12, 4)
+  volume      Decimal  @db.Decimal(20, 0)
+  turnoverUsd Decimal? @db.Decimal(20, 2)
+  
+  // 元数据
+  sourceId    String?  // 数据源标识
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  stock       DimUsStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, tsOpen])
+  @@map("fact_us_stock_kline")
+}
+
+// 美股技术指标表
+model FactUsStockTechnical {
+  id            String   @id @default(cuid())
+  symbol        String
+  asOf          DateTime
+  interval      String   // 5m, 1h, 1d
+  
+  // 趋势指标
+  ema20         Decimal? @db.Decimal(12, 4)
+  ema50         Decimal? @db.Decimal(12, 4)
+  ema200        Decimal? @db.Decimal(12, 4)
+  sma20         Decimal? @db.Decimal(12, 4)
+  sma50         Decimal? @db.Decimal(12, 4)
+  sma200        Decimal? @db.Decimal(12, 4)
+  
+  // 动能指标
+  macdDif       Decimal? @db.Decimal(8, 4)
+  macdDea       Decimal? @db.Decimal(8, 4)
+  macdHist      Decimal? @db.Decimal(8, 4)
+  rsi14         Decimal? @db.Decimal(8, 4)
+  
+  // 波动指标
+  bbMid         Decimal? @db.Decimal(12, 4)
+  bbUpper       Decimal? @db.Decimal(12, 4)
+  bbLower       Decimal? @db.Decimal(12, 4)
+  bbWidth       Decimal? @db.Decimal(8, 4)
+  atr14         Decimal? @db.Decimal(8, 4)
+  atrRel        Decimal? @db.Decimal(8, 4)
+  
+  // 量价指标
+  volMa20       Decimal? @db.Decimal(20, 0)
+  rv20          Decimal? @db.Decimal(8, 4)
+  vwapSession   Decimal? @db.Decimal(12, 4)
+  
+  // 事件标记
+  goldenCross   Boolean? @default(false)
+  deathCross    Boolean? @default(false)
+  breakoutDonchian20 Boolean? @default(false)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  stock         DimUsStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, asOf])
+  @@map("fact_us_stock_technical")
+}
+
+// 美股日度数据表
+model FactUsStockDaily {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime // 交易日期
+  
+  // 基础数据
+  closeUsd          Decimal  @db.Decimal(12, 4)
+  ret1dPct          Decimal? @db.Decimal(8, 4)
+  turnover1d        Decimal? @db.Decimal(20, 2)
+  
+  // 52周高低点
+  hi52w             Boolean? @default(false) // 是否创52周新高
+  lo52w             Boolean? @default(false) // 是否创52周新低
+  hi52wValue        Decimal? @db.Decimal(12, 4) // 52周最高价
+  lo52wValue        Decimal? @db.Decimal(12, 4) // 52周最低价
+  
+  // 其他指标
+  shortInterestPct  Decimal? @db.Decimal(8, 4)  // 空头持仓比例
+  insiderTxnFlag    Boolean? @default(false)    // 内部交易标记
+  
+  // 企业行为
+  earningsDate      DateTime? // 财报日期
+  dividend          Decimal?  @db.Decimal(8, 4) // 分红
+  splits            Decimal?  @db.Decimal(8, 4) // 拆股比例
+  
+  // 期权数据
+  iv30              Decimal? @db.Decimal(8, 4)  // 30天隐含波动率
+  skew25d           Decimal? @db.Decimal(8, 4)  // 25天偏度
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimUsStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_us_stock_daily")
+}
+
+// ==================== 日本股市数据表 ====================
+
+// 日股维度表
+model DimJpStock {
+  id                String   @id @default(cuid())
+  symbol            String   @unique // 股票代码，如 7203.T
+  name              String   // 公司名称（日文）
+  nameEn            String?  // 公司名称（英文）
+  sectorId          String?  // 行业ID
+  sectorName        String?  // 行业名称
+  exchange          String   @default("TSE") // 交易所
+  marketSection     String?  // 市场区分 (Prime, Standard, Growth)
+  currency          String   @default("JPY")
+  country           String   @default("JP")
+  
+  // 基础信息
+  listingDate       DateTime? // 上市日期
+  sharesOutstanding Decimal?  @db.Decimal(20, 0) // 流通股数
+  isActive          Boolean   @default(true)
+  
+  // 元数据
+  sourceId          String?   // 数据源标识
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  // 关联
+  snapshots         FactJpStockSnapshot[]
+  klines            FactJpStockKline[]
+  technicals        FactJpStockTechnical[]
+  dailyData         FactJpStockDaily[]
+  
+  @@map("dim_jp_stock")
+}
+
+// 日股板块维度表
+model DimJpSector {
+  id            String   @id @default(cuid())
+  sectorId      String   @unique // 板块ID，如 TECHNOLOGY
+  sectorName    String   // 板块名称（日文）
+  sectorNameEn  String?  // 板块名称（英文）
+  description   String?  // 描述
+  parentSector  String?  // 父级板块
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  marketOverview FactJpMarketOverview[]
+  
+  @@map("dim_jp_sector")
+}
+
+// 日股指数维度表
+model DimJpIndex {
+  id          String   @id @default(cuid())
+  indexCode   String   @unique // 指数代码，如 N225, TOPX
+  indexName   String   // 指数名称
+  symbol      String?  // 交易符号
+  description String?  // 描述
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  marketOverview FactJpMarketOverview[]
+  
+  @@map("dim_jp_index")
+}
+
+// 日股市场概览表
+model FactJpMarketOverview {
+  id                String   @id @default(cuid())
+  asOf              DateTime // 数据时间
+  
+  // 指数数据
+  indexCode         String?  // 指数代码
+  indexValue        Decimal? @db.Decimal(12, 4) // 指数值
+  indexChgPct       Decimal? @db.Decimal(8, 4)  // 指数涨跌幅
+  
+  // 市场统计
+  totalTurnoverJpy  Decimal? @db.Decimal(20, 2) // 总成交额（日元）
+  advancers         Int?     // 上涨家数
+  decliners         Int?     // 下跌家数
+  unchanged         Int?     // 平盘家数
+  newHigh52w        Int?     // 52周新高家数
+  newLow52w         Int?     // 52周新低家数
+  
+  // 板块数据
+  sectorId          String?  // 板块ID
+  sectorRetCapw     Decimal? @db.Decimal(8, 4)  // 板块市值加权收益
+  sectorRetEqw      Decimal? @db.Decimal(8, 4)  // 板块等权收益
+  sectorTurnoverJpy Decimal? @db.Decimal(20, 2) // 板块成交额
+  sectorFlowProxy   Decimal? @db.Decimal(8, 4)  // 板块资金流代理
+  sectorSampleSize  Int?     // 板块样本数量
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  index             DimJpIndex? @relation(fields: [indexCode], references: [indexCode])
+  sector            DimJpSector? @relation(fields: [sectorId], references: [sectorId])
+  
+  @@unique([indexCode, sectorId, asOf])
+  @@map("fact_jp_market_overview")
+}
+
+// 日股个股快照表
+model FactJpStockSnapshot {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime
+  
+  // 价格与收益
+  currentPrice      Decimal? @db.Decimal(12, 4) // 当前价格（日元）
+  previousClose     Decimal? @db.Decimal(12, 4) // 前收盘价
+  chgIntradayPct    Decimal? @db.Decimal(8, 4)  // 当日涨跌幅
+  chg24hPct         Decimal? @db.Decimal(8, 4)  // 24小时涨跌幅
+  
+  // 成交与流动性
+  volume            Decimal? @db.Decimal(20, 0) // 成交量
+  turnoverJpy       Decimal? @db.Decimal(20, 2) // 成交额（日元）
+  relativeVolume    Decimal? @db.Decimal(8, 4)  // 相对成交量
+  
+  // 价格区间
+  dayHigh           Decimal? @db.Decimal(12, 4) // 当日最高价
+  dayLow            Decimal? @db.Decimal(12, 4) // 当日最低价
+  hiLoRangePct      Decimal? @db.Decimal(8, 4)  // 当日振幅
+  
+  // 市值
+  marketCap         Decimal? @db.Decimal(20, 2) // 市值（日元）
+  
+  // 技术指标
+  rv20              Decimal? @db.Decimal(8, 4)  // 20日已实现波动率
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimJpStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_jp_stock_snapshot")
+}
+
+// 日股K线数据表
+model FactJpStockKline {
+  id          String   @id @default(cuid())
+  symbol      String
+  interval    String   // 5m, 1h, 1d
+  tsOpen      DateTime // K线开始时间
+  
+  open        Decimal  @db.Decimal(12, 4)
+  high        Decimal  @db.Decimal(12, 4)
+  low         Decimal  @db.Decimal(12, 4)
+  close       Decimal  @db.Decimal(12, 4)
+  volume      Decimal  @db.Decimal(20, 0)
+  turnoverJpy Decimal? @db.Decimal(20, 2) // 成交额（日元）
+  adjClose    Decimal? @db.Decimal(12, 4) // 复权收盘价
+  
+  // 元数据
+  sourceId    String?  // 数据源标识
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  stock       DimJpStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, tsOpen])
+  @@map("fact_jp_stock_kline")
+}
+
+// 日股技术指标表
+model FactJpStockTechnical {
+  id            String   @id @default(cuid())
+  symbol        String
+  asOf          DateTime
+  interval      String   // 5m, 1h, 1d
+  
+  // 趋势指标
+  ema20         Decimal? @db.Decimal(12, 4)
+  ema50         Decimal? @db.Decimal(12, 4)
+  ema200        Decimal? @db.Decimal(12, 4)
+  sma20         Decimal? @db.Decimal(12, 4)
+  sma50         Decimal? @db.Decimal(12, 4)
+  sma200        Decimal? @db.Decimal(12, 4)
+  
+  // 动能指标
+  macdDif       Decimal? @db.Decimal(8, 4)
+  macdDea       Decimal? @db.Decimal(8, 4)
+  macdHist      Decimal? @db.Decimal(8, 4)
+  rsi14         Decimal? @db.Decimal(8, 4)
+  
+  // 波动指标
+  bbMid         Decimal? @db.Decimal(12, 4)
+  bbUpper       Decimal? @db.Decimal(12, 4)
+  bbLower       Decimal? @db.Decimal(12, 4)
+  bbWidth       Decimal? @db.Decimal(8, 4)
+  atr14         Decimal? @db.Decimal(8, 4)
+  
+  // 量价指标
+  volMa20       Decimal? @db.Decimal(20, 0)
+  rv20          Decimal? @db.Decimal(8, 4)
+  
+  // 事件标记
+  goldenCross   Boolean? @default(false)
+  deathCross    Boolean? @default(false)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  stock         DimJpStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, asOf])
+  @@map("fact_jp_stock_technical")
+}
+
+// 日股日度数据表
+model FactJpStockDaily {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime // 交易日期
+  
+  // 基础数据
+  closeJpy          Decimal  @db.Decimal(12, 4) // 收盘价（日元）
+  ret1dPct          Decimal? @db.Decimal(8, 4)  // 日收益率
+  turnoverJpy       Decimal? @db.Decimal(20, 2) // 成交额（日元）
+  mcapJpy           Decimal? @db.Decimal(20, 2) // 市值（日元）
+  
+  // 52周高低点
+  hi52w             Boolean? @default(false) // 是否创52周新高
+  lo52w             Boolean? @default(false) // 是否创52周新低
+  hi52wValue        Decimal? @db.Decimal(12, 4) // 52周最高价
+  lo52wValue        Decimal? @db.Decimal(12, 4) // 52周最低价
+  
+  // 技术指标
+  rv20              Decimal? @db.Decimal(8, 4)  // 20日已实现波动率
+  
+  // 企业行为
+  earningsDate      DateTime? // 财报日期
+  dividend          Decimal?  @db.Decimal(8, 4) // 分红
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimJpStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_jp_stock_daily")
+}
+
+// ==================== 港股数据表 ====================
+
+// 港股维度表
+model DimHkStock {
+  id                String   @id @default(cuid())
+  symbol            String   @unique // 股票代码，如 0700.HK
+  name              String   // 公司名称（中文）
+  nameEn            String?  // 公司名称（英文）
+  sectorId          String?  // 行业ID
+  sectorName        String?  // 行业名称
+  exchange          String   @default("HKEX") // 交易所
+  marketSection     String?  // 市场区分 (Main Board, GEM)
+  currency          String   @default("HKD")
+  country           String   @default("HK")
+  
+  // 基础信息
+  listingDate       DateTime? // 上市日期
+  sharesOutstanding Decimal?  @db.Decimal(20, 0) // 流通股数
+  isActive          Boolean   @default(true)
+  
+  // 元数据
+  sourceId          String?   // 数据源标识
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  // 关联
+  snapshots         FactHkStockSnapshot[]
+  klines            FactHkStockKline[]
+  technicals        FactHkStockTechnical[]
+  dailyData         FactHkStockDaily[]
+  
+  @@map("dim_hk_stock")
+}
+
+// 港股板块维度表
+model DimHkSector {
+  id            String   @id @default(cuid())
+  sectorId      String   @unique // 板块ID，如 FINANCIALS
+  sectorName    String   // 板块名称（中文）
+  sectorNameEn  String?  // 板块名称（英文）
+  description   String?  // 描述
+  parentSector  String?  // 父级板块
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  marketOverview FactHkMarketOverview[]
+  
+  @@map("dim_hk_sector")
+}
+
+// 港股指数维度表
+model DimHkIndex {
+  id          String   @id @default(cuid())
+  indexCode   String   @unique // 指数代码，如 HSI, HSCEI
+  indexName   String   // 指数名称
+  symbol      String?  // 交易符号
+  description String?  // 描述
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  marketOverview FactHkMarketOverview[]
+  
+  @@map("dim_hk_index")
+}
+
+// 港股市场概览表
+model FactHkMarketOverview {
+  id                String   @id @default(cuid())
+  asOf              DateTime // 数据时间
+  
+  // 指数数据
+  indexCode         String?  // 指数代码
+  indexValue        Decimal? @db.Decimal(12, 4) // 指数值
+  indexChgPct       Decimal? @db.Decimal(8, 4)  // 指数涨跌幅
+  
+  // 市场统计
+  totalTurnoverHkd  Decimal? @db.Decimal(20, 2) // 总成交额（港元）
+  advancers         Int?     // 上涨家数
+  decliners         Int?     // 下跌家数
+  unchanged         Int?     // 平盘家数
+  newHigh52w        Int?     // 52周新高家数
+  newLow52w         Int?     // 52周新低家数
+  
+  // 板块数据
+  sectorId          String?  // 板块ID
+  sectorRetCapw     Decimal? @db.Decimal(8, 4)  // 板块市值加权收益
+  sectorRetEqw      Decimal? @db.Decimal(8, 4)  // 板块等权收益
+  sectorTurnoverHkd Decimal? @db.Decimal(20, 2) // 板块成交额
+  sectorFlowProxy   Decimal? @db.Decimal(8, 4)  // 板块资金流代理
+  sectorSampleSize  Int?     // 板块样本数量
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  index             DimHkIndex? @relation(fields: [indexCode], references: [indexCode])
+  sector            DimHkSector? @relation(fields: [sectorId], references: [sectorId])
+  
+  @@unique([indexCode, sectorId, asOf])
+  @@map("fact_hk_market_overview")
+}
+
+// 港股个股快照表
+model FactHkStockSnapshot {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime
+  
+  // 价格与收益
+  currentPrice      Decimal? @db.Decimal(12, 4) // 当前价格（港元）
+  previousClose     Decimal? @db.Decimal(12, 4) // 前收盘价
+  chgIntradayPct    Decimal? @db.Decimal(8, 4)  // 当日涨跌幅
+  chg24hPct         Decimal? @db.Decimal(8, 4)  // 24小时涨跌幅
+  
+  // 成交与流动性
+  volume            Decimal? @db.Decimal(20, 0) // 成交量
+  turnoverHkd       Decimal? @db.Decimal(20, 2) // 成交额（港元）
+  relativeVolume    Decimal? @db.Decimal(8, 4)  // 相对成交量
+  
+  // 价格区间
+  dayHigh           Decimal? @db.Decimal(12, 4) // 当日最高价
+  dayLow            Decimal? @db.Decimal(12, 4) // 当日最低价
+  hiLoRangePct      Decimal? @db.Decimal(8, 4)  // 当日振幅
+  
+  // 市值
+  marketCap         Decimal? @db.Decimal(20, 2) // 市值（港元）
+  
+  // 技术指标
+  rv20              Decimal? @db.Decimal(8, 4)  // 20日已实现波动率
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimHkStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_hk_stock_snapshot")
+}
+
+// 港股K线数据表
+model FactHkStockKline {
+  id          String   @id @default(cuid())
+  symbol      String
+  interval    String   // 5m, 1h, 1d
+  tsOpen      DateTime // K线开始时间
+  
+  open        Decimal  @db.Decimal(12, 4)
+  high        Decimal  @db.Decimal(12, 4)
+  low         Decimal  @db.Decimal(12, 4)
+  close       Decimal  @db.Decimal(12, 4)
+  volume      Decimal  @db.Decimal(20, 0)
+  turnoverHkd Decimal? @db.Decimal(20, 2) // 成交额（港元）
+  adjClose    Decimal? @db.Decimal(12, 4) // 复权收盘价
+  
+  // 元数据
+  sourceId    String?  // 数据源标识
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  stock       DimHkStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, tsOpen])
+  @@map("fact_hk_stock_kline")
+}
+
+// 港股技术指标表
+model FactHkStockTechnical {
+  id            String   @id @default(cuid())
+  symbol        String
+  asOf          DateTime
+  interval      String   // 5m, 1h, 1d
+  
+  // 趋势指标
+  ema20         Decimal? @db.Decimal(12, 4)
+  ema50         Decimal? @db.Decimal(12, 4)
+  ema200        Decimal? @db.Decimal(12, 4)
+  sma20         Decimal? @db.Decimal(12, 4)
+  sma50         Decimal? @db.Decimal(12, 4)
+  sma200        Decimal? @db.Decimal(12, 4)
+  
+  // 动能指标
+  macdDif       Decimal? @db.Decimal(8, 4)
+  macdDea       Decimal? @db.Decimal(8, 4)
+  macdHist      Decimal? @db.Decimal(8, 4)
+  rsi14         Decimal? @db.Decimal(8, 4)
+  
+  // 波动指标
+  bbMid         Decimal? @db.Decimal(12, 4)
+  bbUpper       Decimal? @db.Decimal(12, 4)
+  bbLower       Decimal? @db.Decimal(12, 4)
+  bbWidth       Decimal? @db.Decimal(8, 4)
+  atr14         Decimal? @db.Decimal(8, 4)
+  
+  // 量价指标
+  volMa20       Decimal? @db.Decimal(20, 0)
+  rv20          Decimal? @db.Decimal(8, 4)
+  
+  // 事件标记
+  goldenCross   Boolean? @default(false)
+  deathCross    Boolean? @default(false)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  stock         DimHkStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, asOf])
+  @@map("fact_hk_stock_technical")
+}
+
+// 港股日度数据表
+model FactHkStockDaily {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime // 交易日期
+  
+  // 基础数据
+  closeHkd          Decimal  @db.Decimal(12, 4) // 收盘价（港元）
+  ret1dPct          Decimal? @db.Decimal(8, 4)  // 日收益率
+  turnoverHkd       Decimal? @db.Decimal(20, 2) // 成交额（港元）
+  mcapHkd           Decimal? @db.Decimal(20, 2) // 市值（港元）
+  
+  // 52周高低点
+  hi52w             Boolean? @default(false) // 是否创52周新高
+  lo52w             Boolean? @default(false) // 是否创52周新低
+  hi52wValue        Decimal? @db.Decimal(12, 4) // 52周最高价
+  lo52wValue        Decimal? @db.Decimal(12, 4) // 52周最低价
+  
+  // 技术指标
+  rv20              Decimal? @db.Decimal(8, 4)  // 20日已实现波动率
+  
+  // 企业行为
+  earningsDate      DateTime? // 财报日期
+  dividend          Decimal?  @db.Decimal(8, 4) // 分红
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimHkStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_hk_stock_daily")
+}
+
+// ==================== 中国股市数据表 ====================
+
+// 中国股票维度表
+model DimCnStock {
+  id                String   @id @default(cuid())
+  symbol            String   @unique // 股票代码，如 000001.SZ, 600000.SH
+  name              String   // 公司名称（中文）
+  nameEn            String?  // 公司名称（英文）
+  sectorId          String?  // 行业ID
+  sectorName        String?  // 行业名称
+  exchange          String   // 交易所 (SSE, SZSE)
+  marketSection     String?  // 市场区分 (主板, 创业板, 科创板, 北交所)
+  currency          String   @default("CNY")
+  country           String   @default("CN")
+  
+  // 基础信息
+  listingDate       DateTime? // 上市日期
+  sharesOutstanding Decimal?  @db.Decimal(20, 0) // 流通股数
+  totalShares       Decimal?  @db.Decimal(20, 0) // 总股本
+  isActive          Boolean   @default(true)
+  isSt              Boolean   @default(false) // 是否ST股票
+  
+  // 元数据
+  sourceId          String?   // 数据源标识
+  
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  
+  // 关联
+  snapshots         FactCnStockSnapshot[]
+  klines            FactCnStockKline[]
+  technicals        FactCnStockTechnical[]
+  dailyData         FactCnStockDaily[]
+  
+  @@map("dim_cn_stock")
+}
+
+// 中国股市板块维度表
+model DimCnSector {
+  id            String   @id @default(cuid())
+  sectorId      String   @unique // 板块ID，如 TECHNOLOGY, FINANCE
+  sectorName    String   // 板块名称（中文）
+  sectorNameEn  String?  // 板块名称（英文）
+  description   String?  // 描述
+  parentSector  String?  // 父级板块
+  sectorType    String?  // 板块类型 (行业, 概念, 地域)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  marketOverview FactCnMarketOverview[]
+  
+  @@map("dim_cn_sector")
+}
+
+// 中国股市指数维度表
+model DimCnIndex {
+  id          String   @id @default(cuid())
+  indexCode   String   @unique // 指数代码，如 000001, 399001, 000300
+  indexName   String   // 指数名称
+  symbol      String?  // 交易符号
+  description String?  // 描述
+  indexType   String?  // 指数类型 (综合, 行业, 主题)
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  marketOverview FactCnMarketOverview[]
+  
+  @@map("dim_cn_index")
+}
+
+// 中国股市市场概览表
+model FactCnMarketOverview {
+  id                String   @id @default(cuid())
+  asOf              DateTime // 数据时间
+  
+  // 指数数据
+  indexCode         String?  // 指数代码
+  indexValue        Decimal? @db.Decimal(12, 4) // 指数值
+  indexChgPct       Decimal? @db.Decimal(8, 4)  // 指数涨跌幅
+  
+  // 市场统计
+  totalTurnoverCny  Decimal? @db.Decimal(20, 2) // 总成交额（人民币）
+  advancers         Int?     // 上涨家数
+  decliners         Int?     // 下跌家数
+  unchanged         Int?     // 平盘家数
+  limitUp           Int?     // 涨停家数
+  limitDown         Int?     // 跌停家数
+  newHigh52w        Int?     // 52周新高家数
+  newLow52w         Int?     // 52周新低家数
+  
+  // 板块数据
+  sectorId          String?  // 板块ID
+  sectorRetCapw     Decimal? @db.Decimal(8, 4)  // 板块市值加权收益
+  sectorRetEqw      Decimal? @db.Decimal(8, 4)  // 板块等权收益
+  sectorTurnoverCny Decimal? @db.Decimal(20, 2) // 板块成交额
+  sectorFlowProxy   Decimal? @db.Decimal(8, 4)  // 板块资金流代理
+  sectorSampleSize  Int?     // 板块样本数量
+  
+  // 北向资金
+  northboundFlow    Decimal? @db.Decimal(20, 2) // 北向资金净流入
+  northboundBalance Decimal? @db.Decimal(20, 2) // 北向资金余额
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  index             DimCnIndex? @relation(fields: [indexCode], references: [indexCode])
+  sector            DimCnSector? @relation(fields: [sectorId], references: [sectorId])
+  
+  @@unique([indexCode, sectorId, asOf])
+  @@map("fact_cn_market_overview")
+}
+
+// 中国股票个股快照表
+model FactCnStockSnapshot {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime
+  
+  // 价格与收益
+  currentPrice      Decimal? @db.Decimal(12, 4) // 当前价格（人民币）
+  previousClose     Decimal? @db.Decimal(12, 4) // 前收盘价
+  chgIntradayPct    Decimal? @db.Decimal(8, 4)  // 当日涨跌幅
+  chg24hPct         Decimal? @db.Decimal(8, 4)  // 24小时涨跌幅
+  
+  // 成交与流动性
+  volume            Decimal? @db.Decimal(20, 0) // 成交量
+  turnoverCny       Decimal? @db.Decimal(20, 2) // 成交额（人民币）
+  relativeVolume    Decimal? @db.Decimal(8, 4)  // 相对成交量
+  
+  // 价格区间
+  dayHigh           Decimal? @db.Decimal(12, 4) // 当日最高价
+  dayLow            Decimal? @db.Decimal(12, 4) // 当日最低价
+  hiLoRangePct      Decimal? @db.Decimal(8, 4)  // 当日振幅
+  
+  // 市值
+  marketCap         Decimal? @db.Decimal(20, 2) // 市值（人民币）
+  
+  // 技术指标
+  rv20              Decimal? @db.Decimal(8, 4)  // 20日已实现波动率
+  
+  // 涨跌停状态
+  isLimitUp         Boolean? @default(false) // 是否涨停
+  isLimitDown       Boolean? @default(false) // 是否跌停
+  
+  // 元数据
+  sourceId          String?  // 数据源标识
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimCnStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_cn_stock_snapshot")
+}
+
+// 中国股票K线数据表
+model FactCnStockKline {
+  id          String   @id @default(cuid())
+  symbol      String
+  interval    String   // 5m, 1h, 1d
+  tsOpen      DateTime // K线开始时间
+  
+  open        Decimal  @db.Decimal(12, 4)
+  high        Decimal  @db.Decimal(12, 4)
+  low         Decimal  @db.Decimal(12, 4)
+  close       Decimal  @db.Decimal(12, 4)
+  volume      Decimal  @db.Decimal(20, 0)
+  turnoverCny Decimal? @db.Decimal(20, 2) // 成交额（人民币）
+  adjClose    Decimal? @db.Decimal(12, 4) // 复权收盘价
+  
+  // 元数据
+  sourceId    String?  // 数据源标识
+  
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  
+  // 关联
+  stock       DimCnStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, tsOpen])
+  @@map("fact_cn_stock_kline")
+}
+
+// 中国股票技术指标表
+model FactCnStockTechnical {
+  id            String   @id @default(cuid())
+  symbol        String
+  asOf          DateTime
+  interval      String   // 5m, 1h, 1d
+  
+  // 趋势指标
+  ema20         Decimal? @db.Decimal(12, 4)
+  ema50         Decimal? @db.Decimal(12, 4)
+  ema200        Decimal? @db.Decimal(12, 4)
+  sma20         Decimal? @db.Decimal(12, 4)
+  sma50         Decimal? @db.Decimal(12, 4)
+  sma200        Decimal? @db.Decimal(12, 4)
+  
+  // 动能指标
+  macdDif       Decimal? @db.Decimal(8, 4)
+  macdDea       Decimal? @db.Decimal(8, 4)
+  macdHist      Decimal? @db.Decimal(8, 4)
+  rsi14         Decimal? @db.Decimal(8, 4)
+  
+  // 波动指标
+  bbMid         Decimal? @db.Decimal(12, 4)
+  bbUpper       Decimal? @db.Decimal(12, 4)
+  bbLower       Decimal? @db.Decimal(12, 4)
+  bbWidth       Decimal? @db.Decimal(8, 4)
+  atr14         Decimal? @db.Decimal(8, 4)
+  
+  // 量价指标
+  volMa20       Decimal? @db.Decimal(20, 0)
+  rv20          Decimal? @db.Decimal(8, 4)
+  
+  // 事件标记
+  goldenCross   Boolean? @default(false)
+  deathCross    Boolean? @default(false)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  
+  // 关联
+  stock         DimCnStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, interval, asOf])
+  @@map("fact_cn_stock_technical")
+}
+
+// 中国股票日度数据表
+model FactCnStockDaily {
+  id                String   @id @default(cuid())
+  symbol            String
+  asOf              DateTime // 交易日期
+  
+  // 基础数据
+  closeCny          Decimal  @db.Decimal(12, 4) // 收盘价（人民币）
+  ret1dPct          Decimal? @db.Decimal(8, 4)  // 日收益率
+  turnoverCny       Decimal? @db.Decimal(20, 2) // 成交额（人民币）
+  mcapCny           Decimal? @db.Decimal(20, 2) // 市值（人民币）
+  
+  // 52周高低点
+  hi52w             Boolean? @default(false) // 是否创52周新高
+  lo52w             Boolean? @default(false) // 是否创52周新低
+  hi52wValue        Decimal? @db.Decimal(12, 4) // 52周最高价
+  lo52wValue        Decimal? @db.Decimal(12, 4) // 52周最低价
+  
+  // 技术指标
+  rv20              Decimal? @db.Decimal(8, 4)  // 20日已实现波动率
+  
+  // 企业行为
+  earningsDate      DateTime? // 财报日期
+  dividend          Decimal?  @db.Decimal(8, 4) // 分红
+  
+  // 涨跌停状态
+  isLimitUp         Boolean? @default(false) // 是否涨停
+  isLimitDown       Boolean? @default(false) // 是否跌停
+  
+  // 北向资金
+  northboundFlow    Decimal? @db.Decimal(20, 2) // 北向资金净流入
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  
+  // 关联
+  stock             DimCnStock @relation(fields: [symbol], references: [symbol])
+  
+  @@unique([symbol, asOf])
+  @@map("fact_cn_stock_daily")
+}
+
+// 系统配置表
+model SystemConfig {
+  id        String   @id @default(cuid())
+  key       String   @unique
+  value     String?
+  description String? // 配置项描述
+  category  String?  // 配置分类：news, data, system等
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  
+  @@map("system_configs")
+}

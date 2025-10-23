@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AutoDetailPage from '../../components/AutoDetailPage.astro';
+
+const { id } = Astro.params;
+
+if (!id) {
+  return Astro.redirect('/crypto-expert-insight');
+}
+---
+
+<Layout title="暗号通貨エキスパート洞察詳細 | 金融インサイト">
+  <AutoDetailPage 
+    articleId={id}
+    category="crypto-expert-insight"
+  />
+</Layout>

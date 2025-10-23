@@ -1,0 +1,295 @@
+---
+/**
+ * Layout组件 - SEO优化版
+ * 
+ * 参考自：SEO优化终极指南 v3.0
+ * 关键改进：
+ * 1. ✅ 完整的Meta标签配置
+ * 2. ✅ 优化的结构化数据
+ * 3. ✅ 规范URL处理
+ * 4. ✅ Open Graph和Twitter Card
+ * 5. ✅ 日语市场优化
+ */
+
+import { canonicalUrl } from '../utils/canonical';
+
+export interface Props {
+  title: string;
+  description?: string;
+  keywords?: string;
+  ogImage?: string;
+  canonical?: string;
+  articleData?: {
+    type?: 'NewsArticle' | 'Article' | 'AnalysisNewsArticle';
+    publishedTime?: string;
+    modifiedTime?: string;
+    author?: string;
+    section?: string;
+  };
+}
+
+const { 
+  title, 
+  description = "金融インサイト - AI駆動の暗号通貨・株式市場分析プラットフォーム。最新ニュース、深度分析、専門家の洞察で投資判断をサポートします。",
+  keywords = "金融ニュース, 暗号通貨ニュース, 株式ニュース, ビットコイン, イーサリアム, 日本株, 米国株, 市場分析, 投資戦略, AI分析, 暗号通貨投資, 株式投資",
+  ogImage = "https://japainvest.site/og-image.jpg",
+  canonical,
+  articleData
+} = Astro.props;
+
+// 生成规范URL
+const pageCanonical = canonical || canonicalUrl(Astro.url.pathname);
+
+// 基础结构化数据 - WebSite Schema
+const websiteSchema = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "金融インサイト",
+  "alternateName": "JapanInvest - Financial Insight",
+  "description": "AI駆動の日本金融インサイトプラットフォーム",
+  "url": "https://japainvest.site",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": {
+      "@type": "EntryPoint",
+      "urlTemplate": "https://japainvest.site/search?q={search_term_string}"
+    },
+    "query-input": "required name=search_term_string"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "金融インサイト",
+    "url": "https://japainvest.site",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://japainvest.site/logo.png",
+      "width": 600,
+      "height": 60
+    },
+    "sameAs": [
+      // 添加社交媒体链接（如果有）
+    ]
+  }
+};
+
+// Organization Schema - 日本地区专用
+const organizationSchema = {
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "金融インサイト",
+  "alternateName": "JapanInvest Financial Insight",
+  "url": "https://japainvest.site",
+  "logo": "https://japainvest.site/logo.png",
+  "description": "AI駆動の日本金融分析プラットフォーム",
+  "foundingDate": "2025",
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "JP",
+    "addressRegion": "Japan"
+  },
+  "areaServed": {
+    "@type": "Country",
+    "name": "Japan",
+    "sameAs": "https://en.wikipedia.org/wiki/Japan"
+  },
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "Customer Service",
+    "availableLanguage": ["Japanese", "English"],
+    "areaServed": "JP"
+  },
+  "knowsAbout": [
+    "日本株式市場",
+    "暗号通貨投資",
+    "金融分析",
+    "AI投資戦略",
+    "日本経済"
+  ],
+  "serviceArea": {
+    "@type": "Country",
+    "name": "Japan"
+  }
+};
+---
+
+<style>
+  @import '../styles/global.css';
+</style>
+
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    
+    <!-- 移动端适配 - 必须设置 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    
+    <!-- ============================================ -->
+    <!-- 基础SEO Meta标签 -->
+    <!-- ============================================ -->
+    <title>{title}</title>
+    <meta name="title" content={title} />
+    <meta name="description" content={description} />
+    <meta name="keywords" content={keywords} />
+    <meta name="author" content="金融インサイト" />
+    
+    <!-- Robots标签 - 完整版本 -->
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <meta name="googlebot" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    
+    <!-- ============================================ -->
+    <!-- 语言和地区设置 - 专门针对日本市场 -->
+    <!-- ============================================ -->
+    <meta name="language" content="Japanese" />
+    <meta name="geo.region" content="JP" />
+    <meta name="geo.country" content="Japan" />
+    <meta name="geo.placename" content="Japan" />
+    <meta http-equiv="content-language" content="ja" />
+    
+    <!-- 日本时区设置 -->
+    <meta name="timezone" content="Asia/Tokyo" />
+    
+    <!-- 货币和地区偏好 -->
+    <meta name="currency" content="JPY" />
+    <meta name="target-country" content="JP" />
+    <meta name="target-language" content="ja" />
+    
+    <!-- Google地区定位 -->
+    <meta name="google-site-verification" content="" />
+    <meta name="distribution" content="JP" />
+    <meta name="audience" content="Japan" />
+    
+    <!-- ============================================ -->
+    <!-- Canonical URL - 非常重要 -->
+    <!-- ============================================ -->
+    <link rel="canonical" href={pageCanonical} />
+    
+    <!-- Hreflang - 日本地区专用 -->
+    <link rel="alternate" hreflang="ja-JP" href={pageCanonical} />
+    <link rel="alternate" hreflang="ja" href={pageCanonical} />
+    <link rel="alternate" hreflang="x-default" href={pageCanonical} />
+    
+    <!-- ============================================ -->
+    <!-- Open Graph / Facebook -->
+    <!-- ============================================ -->
+    <meta property="og:type" content={articleData?.type === 'NewsArticle' ? 'article' : 'website'} />
+    <meta property="og:url" content={pageCanonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
+    <meta property="og:site_name" content="金融インサイト" />
+    <meta property="og:locale" content="ja_JP" />
+    
+    {articleData?.type === 'NewsArticle' && (
+      <>
+        <meta property="article:published_time" content={articleData.publishedTime} />
+        <meta property="article:modified_time" content={articleData.modifiedTime} />
+        <meta property="article:author" content={articleData.author} />
+        <meta property="article:section" content={articleData.section} />
+      </>
+    )}
+    
+    <!-- ============================================ -->
+    <!-- Twitter Card -->
+    <!-- ============================================ -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:url" content={pageCanonical} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={title} />
+    
+    <!-- ============================================ -->
+    <!-- 移动端和PWA -->
+    <!-- ============================================ -->
+    <meta name="theme-color" content="#0d1117" />
+    <meta name="msapplication-TileColor" content="#0d1117" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="金融インサイト" />
+    <meta name="format-detection" content="telephone=no" />
+    
+    <!-- ============================================ -->
+    <!-- Favicon -->
+    <!-- ============================================ -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    
+    <!-- ============================================ -->
+    <!-- 外部资源 - 优化加载 -->
+    <!-- ============================================ -->
+    <!-- Preconnect to external domains -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" />
+    
+    <!-- Font Awesome -->
+    <link 
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" 
+      rel="stylesheet" 
+      crossorigin="anonymous"
+      referrerpolicy="no-referrer"
+    />
+    
+    <!-- Google Fonts -->
+    <link 
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" 
+      rel="stylesheet"
+    />
+    
+    <!-- ============================================ -->
+    <!-- 结构化数据 - Schema.org -->
+    <!-- ============================================ -->
+    <!-- WebSite Schema -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
+    
+    <!-- Organization Schema -->
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(organizationSchema)} />
+  </head>
+  <body>
+    <slot />
+    
+    <!-- Intersection Observer for animations -->
+    <script>
+      // Add fade-in animation on scroll
+      const observerOptions = {
+        threshold: 0.1,
+        rootMargin: '0px 0px -50px 0px'
+      };
+
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible');
+          }
+        });
+      }, observerOptions);
+
+      // Observe elements with fade-in class
+      document.addEventListener('DOMContentLoaded', () => {
+        const fadeElements = document.querySelectorAll('.fade-in');
+        fadeElements.forEach(el => observer.observe(el));
+        
+        // Add fade-in class to content sections
+        const contentSections = document.querySelectorAll('.content-section');
+        contentSections.forEach(section => {
+          section.classList.add('fade-in');
+          observer.observe(section);
+        });
+        
+        // Add fade-in class to media blocks
+        const mediaBlocks = document.querySelectorAll('.media-block');
+        mediaBlocks.forEach((block, index) => {
+          block.classList.add('fade-in');
+          (block as HTMLElement).style.animationDelay = `${index * 0.1}s`;
+          observer.observe(block);
+        });
+      });
+    </script>
+  </body>
+</html>

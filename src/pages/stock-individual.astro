@@ -1,0 +1,495 @@
+---
+// 株式個別分析列表页面 - 与其他页面保持一致的设计风格
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+
+// 从后端API获取株式個別分析数据
+let stockIndividualData = [];
+
+try {
+  console.log('Fetching stock individual analysis data...');
+  const response = await fetch('http://127.0.0.1:8090/api/v1/articles?category=stock-individual&limit=20', {
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  
+  if (response.ok) {
+    const data = await response.json();
+    if (data.success && data.data) {
+      stockIndividualData = data.data.map(article => ({
+        id: article.id,
+        title: article.title,
+        summary: article.summary,
+        source: article.source || "AI 株式アナリスト",
+        created_at: article.createdAt,
+        view_count: article.viewCount || 0,
+        category: article.subcategory || "個別分析",
+        trend: article.marketTrend || "neutral",
+        author: article.author?.name || "AI 株式アナリスト",
+        tags: article.keywords || ["株式", "個別分析"],
+        slug: article.slug,
+        symbol: article.symbol || "AAPL"
+      }));
+    }
+  }
+} catch (error) {
+  console.error('Failed to fetch stock individual analysis data:', error);
+}
+
+// 如果没有数据，使用模拟数据作为后备
+if (stockIndividualData.length === 0) {
+  stockIndividualData = [
+    {
+      id: 1,
+      title: "アップル（AAPL）決算分析：iPhone売上の影響",
+      summary: "アップルの最新決算結果を詳細に分析し、iPhone売上が株価に与える影響を評価します。",
+      source: "株式個別アナリスト",
+      created_at: "2025-01-14T10:30:00Z",
+      view_count: 6240,
+      category: "個別分析",
+      trend: "up",
+      author: "AI 株式アナリスト",
+      tags: ["アップル", "AAPL", "決算分析"],
+      slug: "apple-earnings-analysis",
+      symbol: "AAPL"
+    },
+    {
+      id: 2,
+      title: "テスラ（TSLA）電気自動車市場での競争力",
+      summary: "テスラの電気自動車市場での地位と今後の競争環境について詳細に分析します。",
+      source: "株式個別アナリスト",
+      created_at: "2025-01-14T09:15:00Z",
+      view_count: 4890,
+      category: "個別分析",
+      trend: "neutral",
+      author: "AI 株式アナリスト",
+      tags: ["テスラ", "TSLA", "電気自動車"],
+      slug: "tesla-ev-competition",
+      symbol: "TSLA"
+    },
+    {
+      id: 3,
+      title: "マイクロソフト（MSFT）クラウド事業の成長性",
+      summary: "マイクロソフトのクラウド事業Azureの成長性と将来の収益への影響を分析します。",
+      source: "株式個別アナリスト",
+      created_at: "2025-01-14T08:45:00Z",
+      view_count: 3760,
+      category: "個別分析",
+      trend: "up",
+      author: "AI 株式アナリスト",
+      tags: ["マイクロソフト", "MSFT", "クラウド"],
+      slug: "microsoft-cloud-growth",
+      symbol: "MSFT"
+    },
+    {
+      id: 4,
+      title: "トヨタ（7203）自動車業界の変革への対応",
+      summary: "トヨタの電動化戦略と自動車業界の変革に対する取り組みを詳細に評価します。",
+      source: "株式個別アナリスト",
+      created_at: "2025-01-14T08:00:00Z",
+      view_count: 2980,
+      category: "個別分析",
+      trend: "neutral",
+      author: "AI 株式アナリスト",
+      tags: ["トヨタ", "7203", "電動化"],
+      slug: "toyota-electrification-strategy",
+      symbol: "7203"
+    }
+  ];
+}
+
+// 页面元数据
+const pageTitle = "株式個別分析 | 金融インサイト";
+const pageDescription = "主要株式の個別詳細分析。米国株、日本株の個別銘柄の深度分析とAI予測";
+const pageKeywords = "株式個別分析, 個別銘柄分析, 米国株分析, 日本株分析, 株式投資";
+---
+
+<Layout title={pageTitle} description={pageDescription} keywords={pageKeywords}>
+  <Navigation />
+  
+  <main class="main-content">
+    <div class="container">
+      <!-- 页面标题部分 -->
+      <section class="page-header">
+        <div class="header-content">
+          <div class="header-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <div class="header-text">
+            <h1 class="page-title">株式個別分析</h1>
+            <p class="page-description">
+              主要株式の個別詳細分析とAI予測。各銘柄の基本面・技術面を総合的に評価
+            </p>
+          </div>
+        </div>
+        
+        <div class="header-stats">
+          <div class="stat-item">
+            <span class="stat-number">{stockIndividualData.length}</span>
+            <span class="stat-label">分析レポート</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-number">24H</span>
+            <span class="stat-label">更新頻度</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 分析列表 -->
+      <section class="analysis-grid">
+        {stockIndividualData.map((analysis) => (
+          <article class="analysis-card glass-card">
+            <!-- 卡片头部 -->
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-chart-line"></i>
+              </div>
+              <div class="card-symbol">{analysis.symbol}</div>
+              <div class="card-category">{analysis.category}</div>
+              {analysis.trend && (
+                <div class={`trend-indicator trend-${analysis.trend}`}>
+                  <i class={`fas fa-arrow-${analysis.trend === 'up' ? 'up' : analysis.trend === 'down' ? 'down' : 'right'}`}></i>
+                </div>
+              )}
+            </div>
+
+            <!-- 内容 -->
+            <div class="card-content">
+              <h2 class="card-title">
+                <a href={`/stock-individual/${analysis.id}`}>{analysis.title}</a>
+              </h2>
+              <p class="card-summary">{analysis.summary}</p>
+            </div>
+
+            <!-- 底部 -->
+            <div class="card-footer">
+              <div class="card-meta">
+                <div class="meta-item">
+                  <i class="fas fa-eye"></i>
+                  <span>{analysis.view_count.toLocaleString()} 回閲覧</span>
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-clock"></i>
+                  <span>{new Date(analysis.created_at).toLocaleDateString('ja-JP', {
+                    month: 'short',
+                    day: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                  })}</span>
+                </div>
+              </div>
+              
+              <div class="card-tags">
+                {analysis.tags.slice(0, 3).map(tag => (
+                  <span class="tag">{tag}</span>
+                ))}
+              </div>
+            </div>
+          </article>
+        ))}
+      </section>
+
+      <!-- 加载更多按钮 -->
+      <section class="load-more-section">
+        <button class="load-more-btn glass-card">
+          <i class="fas fa-plus"></i>
+          <span>さらに読み込む</span>
+        </button>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .main-content {
+    padding: 2rem 0;
+    min-height: 100vh;
+  }
+
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+
+  /* 页面标题部分 */
+  .page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background: var(--gradient-surface);
+    border-radius: var(--border-radius-lg);
+    border: 1px solid var(--border-primary);
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .header-icon {
+    width: 60px;
+    height: 60px;
+    background: var(--gradient-primary);
+    border-radius: var(--border-radius-md);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: white;
+  }
+
+  .page-title {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+  }
+
+  .page-description {
+    color: var(--text-secondary);
+    font-size: 1rem;
+    margin: 0;
+    max-width: 500px;
+  }
+
+  .header-stats {
+    display: flex;
+    gap: 2rem;
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-number {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--accent-primary);
+  }
+
+  .stat-label {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+
+  /* 分析网格 */
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .analysis-card {
+    padding: 1.5rem;
+    transition: var(--transition-normal);
+    cursor: pointer;
+  }
+
+  .analysis-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  /* 卡片头部 */
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-icon {
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-primary);
+    border-radius: var(--border-radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1rem;
+  }
+
+  .card-symbol {
+    font-weight: 700;
+    color: var(--accent-primary);
+    font-size: 0.875rem;
+    padding: 0.25rem 0.5rem;
+    background: rgba(31, 111, 235, 0.1);
+    border-radius: var(--border-radius-sm);
+  }
+
+  .card-category {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    padding: 0.25rem 0.5rem;
+    background: var(--surface-tertiary);
+    border-radius: var(--border-radius-sm);
+  }
+
+  .trend-indicator {
+    margin-left: auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+
+  .trend-up {
+    background: var(--accent-bull);
+    color: white;
+  }
+
+  .trend-down {
+    background: var(--accent-bear);
+    color: white;
+  }
+
+  .trend-neutral {
+    background: var(--surface-quaternary);
+    color: var(--text-secondary);
+  }
+
+  /* 卡片内容 */
+  .card-content {
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 0.5rem 0;
+    line-height: 1.4;
+  }
+
+  .card-title a {
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: var(--transition-fast);
+  }
+
+  .card-title a:hover {
+    color: var(--accent-primary);
+  }
+
+  .card-summary {
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin: 0;
+  }
+
+  /* 卡片底部 */
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 1rem;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1rem;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    color: var(--text-tertiary);
+  }
+
+  .meta-item i {
+    font-size: 0.625rem;
+  }
+
+  .card-tags {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .tag {
+    font-size: 0.625rem;
+    padding: 0.125rem 0.375rem;
+    background: var(--surface-tertiary);
+    color: var(--text-secondary);
+    border-radius: var(--border-radius-sm);
+  }
+
+  /* 加载更多按钮 */
+  .load-more-section {
+    text-align: center;
+  }
+
+  .load-more-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    background: var(--gradient-surface);
+    border: 1px solid var(--border-primary);
+    color: var(--text-primary);
+    border-radius: var(--border-radius-md);
+    cursor: pointer;
+    transition: var(--transition-normal);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .load-more-btn:hover {
+    background: var(--gradient-primary);
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  /* 响应式设计 */
+  @media (max-width: 768px) {
+    .page-header {
+      flex-direction: column;
+      gap: 1.5rem;
+      text-align: center;
+    }
+
+    .header-stats {
+      gap: 1rem;
+    }
+
+    .analysis-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .card-footer {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+  }
+</style>
+
+<script>
+  // 加载更多功能
+  document.addEventListener('DOMContentLoaded', function() {
+    const loadMoreBtn = document.querySelector('.load-more-btn');
+    
+    if (loadMoreBtn) {
+      loadMoreBtn.addEventListener('click', function() {
+        // 这里可以添加加载更多数据的逻辑
+        console.log('Loading more stock individual analysis...');
+      });
+    }
+  });
+</script>

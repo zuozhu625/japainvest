@@ -1,0 +1,417 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+import Hero from '../components/Hero.astro';
+import AutoMediaBlock from '../components/AutoMediaBlock.astro';
+---
+
+<Layout title="金融インサイト - 市場の最前線を行く">
+  <Navigation />
+  <Hero />
+  
+  <main class="main-content">
+    <div class="container">
+      <!-- 媒体块网格 -->
+      <section class="media-blocks-section">
+        <div class="section-header">
+          <h2 class="section-title">市場インサイト</h2>
+          <p class="section-description">
+            AI駆動の分析で、暗号通貨と株式市場の最新動向を包括的にお届け
+          </p>
+        </div>
+
+        <div class="media-grid">
+          <!-- 数字货币新闻 -->
+          <AutoMediaBlock
+            apiEndpoint="/api/v1/articles"
+            title="暗号通貨ニュース"
+            description="最新の暗号通貨市場動向とニュース"
+            href="/crypto-news"
+            icon="fab fa-bitcoin"
+            color="bull"
+            limit={6}
+            category="crypto-news"
+          />
+
+          <!-- 股票新闻 -->
+          <AutoMediaBlock
+            apiEndpoint="/api/v1/articles"
+            title="株式ニュース"
+            description="株式市場の最新情報と企業動向"
+            href="/stocks-news"
+            icon="fas fa-chart-line"
+            color="primary"
+            limit={6}
+            category="stock-news"
+          />
+
+          <!-- 数字货币分析 -->
+          <AutoMediaBlock
+            apiEndpoint="/api/v1/articles"
+            title="暗号通貨分析"
+            description="AI による深度暗号通貨市場分析"
+            href="/crypto-analysis"
+            icon="fas fa-chart-area"
+            color="gold"
+            limit={6}
+            category="crypto-analysis"
+          />
+
+          <!-- 股票分析 -->
+          <AutoMediaBlock
+            apiEndpoint="/api/v1/articles"
+            title="株式分析"
+            description="専門的な株式市場分析とインサイト"
+            href="/stock-analysis"
+            icon="fas fa-analytics"
+            color="bear"
+            limit={6}
+            category="stock-analysis"
+          />
+
+          <!-- 数字货币专家洞察 -->
+          <AutoMediaBlock
+            apiEndpoint="/api/v1/articles"
+            title="暗号通貨エキスパート"
+            description="業界専門家による暗号通貨洞察"
+            href="/crypto-expert-insight"
+            icon="fas fa-lightbulb"
+            color="bull"
+            limit={6}
+            category="crypto-expert-insight"
+          />
+
+          <!-- 股票专家洞察 -->
+          <AutoMediaBlock
+            apiEndpoint="/api/v1/articles"
+            title="株式エキスパート"
+            description="投資専門家による株式市場洞察"
+            href="/stock-expert-insight"
+            icon="fas fa-brain"
+            color="primary"
+            limit={6}
+            category="stock-expert-insight"
+          />
+        </div>
+      </section>
+
+      <!-- 快速导航部分 -->
+      <section class="quick-nav-section">
+        <div class="section-header">
+          <h2 class="section-title">クイックアクセス</h2>
+          <p class="section-description">
+            お探しの情報に素早くアクセス
+          </p>
+        </div>
+
+        <div class="quick-nav-grid">
+          <a href="/crypto-news" class="nav-card crypto-card">
+            <div class="nav-icon">
+              <i class="fab fa-bitcoin"></i>
+            </div>
+            <h3>暗号通貨ニュース</h3>
+            <p>最新の暗号通貨市場動向</p>
+            <div class="nav-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <a href="/stocks-news" class="nav-card stock-card">
+            <div class="nav-icon">
+              <i class="fas fa-chart-line"></i>
+            </div>
+            <h3>株式ニュース</h3>
+            <p>株式市場の最新情報</p>
+            <div class="nav-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <a href="/crypto-analysis" class="nav-card analysis-card">
+            <div class="nav-icon">
+              <i class="fas fa-chart-area"></i>
+            </div>
+            <h3>市場分析</h3>
+            <p>AI による深度市場分析</p>
+            <div class="nav-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </a>
+
+          <a href="/expert-insight" class="nav-card expert-card">
+            <div class="nav-icon">
+              <i class="fas fa-lightbulb"></i>
+            </div>
+            <h3>エキスパート洞察</h3>
+            <p>業界専門家の見解</p>
+            <div class="nav-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </a>
+        </div>
+      </section>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .main-content {
+    padding-top: 2rem;
+    padding-bottom: 4rem;
+    background: var(--bg-primary);
+    position: relative;
+    z-index: 1;
+  }
+
+  .container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem;
+  }
+
+  /* 媒体块部分 */
+  .media-blocks-section {
+    margin-bottom: 6rem;
+  }
+
+  .section-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .section-title {
+    font-size: 3rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .section-description {
+    font-size: 1.3rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+
+  .media-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2rem;
+    margin-bottom: 4rem;
+  }
+
+  /* 快速导航部分 */
+  .quick-nav-section {
+    margin-top: 4rem;
+  }
+
+  .quick-nav-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem;
+  }
+
+  .nav-card {
+    position: relative;
+    padding: 2rem;
+    background: linear-gradient(145deg, rgba(33, 38, 45, 0.8), rgba(22, 27, 34, 0.6));
+    border: 1px solid rgba(48, 54, 61, 0.8);
+    border-radius: var(--border-radius-xl);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    overflow: hidden;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+  }
+
+  .nav-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(145deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.01));
+    border-radius: var(--border-radius-xl);
+    z-index: -1;
+  }
+
+  .nav-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  }
+
+  .crypto-card:hover {
+    border-color: var(--accent-bull);
+    box-shadow: 0 20px 60px rgba(16, 185, 129, 0.3);
+  }
+
+  .stock-card:hover {
+    border-color: var(--accent-primary);
+    box-shadow: 0 20px 60px rgba(31, 111, 235, 0.3);
+  }
+
+  .analysis-card:hover {
+    border-color: var(--accent-gold);
+    box-shadow: 0 20px 60px rgba(245, 158, 11, 0.3);
+  }
+
+  .expert-card:hover {
+    border-color: var(--accent-bear);
+    box-shadow: 0 20px 60px rgba(239, 68, 68, 0.3);
+  }
+
+  .nav-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin-bottom: 1.5rem;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    transition: all 0.3s ease;
+  }
+
+  .crypto-card .nav-icon {
+    background: linear-gradient(145deg, #10b981, #059669);
+    color: var(--text-primary);
+  }
+
+  .stock-card .nav-icon {
+    background: linear-gradient(145deg, #3b82f6, #1e40af);
+    color: var(--text-primary);
+  }
+
+  .analysis-card .nav-icon {
+    background: linear-gradient(145deg, #f59e0b, #d97706);
+    color: var(--text-primary);
+  }
+
+  .expert-card .nav-icon {
+    background: linear-gradient(145deg, #ef4444, #dc2626);
+    color: var(--text-primary);
+  }
+
+  .nav-card:hover .nav-icon {
+    transform: scale(1.1) rotate(5deg);
+  }
+
+  .nav-card h3 {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    color: var(--text-primary);
+  }
+
+  .nav-card p {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 1.5rem;
+  }
+
+  .nav-arrow {
+    position: absolute;
+    bottom: 1.5rem;
+    right: 1.5rem;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--surface-tertiary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-secondary);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all 0.3s ease;
+  }
+
+  .nav-card:hover .nav-arrow {
+    opacity: 1;
+    transform: translateX(0);
+    color: var(--text-primary);
+  }
+
+  .crypto-card:hover .nav-arrow {
+    background: var(--accent-bull);
+  }
+
+  .stock-card:hover .nav-arrow {
+    background: var(--accent-primary);
+  }
+
+  .analysis-card:hover .nav-arrow {
+    background: var(--accent-gold);
+  }
+
+  .expert-card:hover .nav-arrow {
+    background: var(--accent-bear);
+  }
+
+  /* 响应式设计 */
+  @media (max-width: 1400px) {
+    .media-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .quick-nav-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 0 1rem;
+    }
+
+    .section-title {
+      font-size: 2.5rem;
+    }
+
+    .section-description {
+      font-size: 1.1rem;
+    }
+
+    .media-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .quick-nav-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .nav-card {
+      padding: 1.5rem;
+    }
+
+    .nav-icon {
+      width: 56px;
+      height: 56px;
+      font-size: 1.75rem;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .section-title {
+      font-size: 2rem;
+    }
+
+    .section-description {
+      font-size: 1rem;
+    }
+  }
+</style>

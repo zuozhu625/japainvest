@@ -1,0 +1,56 @@
+{
+  "name": "crypto-data-service",
+  "version": "1.0.0",
+  "description": "独立的数字货币数据抓取与录入服务",
+  "main": "src/app.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/app.js",
+    "start:service": "node start-data-service.js",
+    "start:agent": "node start-crypto-data-agent.js",
+    "start:all": "concurrently \"npm run start:service\" \"npm run start:agent\"",
+    "dev": "node --watch src/app.js",
+    "init": "node src/scripts/init.js",
+    "test-api": "node src/scripts/testApi.js",
+    "test": "node test-crypto-service.js",
+    "pm2:start": "pm2 start ecosystem-crypto.config.js",
+    "pm2:stop": "pm2 stop ecosystem-crypto.config.js",
+    "pm2:restart": "pm2 restart ecosystem-crypto.config.js",
+    "pm2:logs": "pm2 logs"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.22.0",
+    "axios": "^1.6.2",
+    "compression": "^1.7.4",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "ioredis": "^5.3.2",
+    "lodash": "^4.17.21",
+    "moment": "^2.29.4",
+    "node-cron": "^3.0.3",
+    "prisma": "^5.6.0",
+    "talib": "^1.1.5",
+    "uuid": "^9.0.1",
+    "winston": "^3.11.0",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cryptocurrency",
+    "data-collection",
+    "market-data",
+    "blockchain",
+    "coingecko",
+    "api",
+    "financial-data"
+  ],
+  "author": "Financial Insight JP Team",
+  "license": "MIT"
+}

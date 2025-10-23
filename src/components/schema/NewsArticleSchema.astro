@@ -1,0 +1,80 @@
+---
+/**
+ * NewsArticle Schema组件
+ * 
+ * 用于新闻文章页面的结构化数据
+ * 参考：SEO优化终极指南 v3.0
+ * 
+ * 使用方法：
+ * <NewsArticleSchema 
+ *   title="文章标题"
+ *   description="文章摘要"
+ *   image="https://..."
+ *   datePublished="2025-01-01T00:00:00Z"
+ *   dateModified="2025-01-02T00:00:00Z"
+ *   author="作者名"
+ *   category="crypto-news"
+ *   articleBody="完整文章内容"
+ * />
+ */
+
+export interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  datePublished: string;
+  dateModified: string;
+  author: string;
+  category?: string;
+  articleBody?: string;
+  url?: string;
+}
+
+const {
+  title,
+  description,
+  image = 'https://japainvest.site/og-image.jpg',
+  datePublished,
+  dateModified,
+  author,
+  category = '金融ニュース',
+  articleBody = '',
+  url
+} = Astro.props;
+
+const articleSchema = {
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": title,
+  "description": description,
+  "image": image,
+  "datePublished": datePublished,
+  "dateModified": dateModified,
+  "author": {
+    "@type": "Organization",
+    "name": author || "金融インサイト"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "金融インサイト",
+    "url": "https://japainvest.site",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://japainvest.site/logo.png",
+      "width": 600,
+      "height": 60
+    }
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": url || Astro.url.href
+  },
+  "articleSection": category,
+  "inLanguage": "ja-JP",
+  "wordCount": articleBody ? articleBody.length : 0,
+  "articleBody": articleBody.slice(0, 1000) // 限制长度
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
+

@@ -1,0 +1,411 @@
+---
+// 股票分析列表页面 - SSR服务端渲染，完全对齐首页设计风格
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+
+// 从后端API获取股票分析数据
+let stockAnalysisData = [];
+
+try {
+  console.log('Fetching stock analysis data...');
+  const response = await fetch('http://127.0.0.1:8090/api/v1/articles?category=stock-analysis&limit=20', {
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  
+  if (response.ok) {
+    const data = await response.json();
+    if (data.success && data.data) {
+      stockAnalysisData = data.data.map(article => ({
+        id: article.id,
+        title: article.title,
+        summary: article.summary,
+        source: article.source || "AI 株式アナリスト",
+        created_at: article.createdAt,
+        view_count: article.viewCount || 0,
+        category: article.subcategory || "個別銘柄",
+        trend: article.marketTrend || "neutral",
+        author: article.author?.name || "AI 株式アナリスト",
+        tags: article.keywords || ["株式", "分析"],
+        slug: article.slug
+      }));
+    }
+  }
+} catch (error) {
+  console.error('Failed to fetch stock analysis data:', error);
+}
+
+// 如果没有数据，使用模拟数据作为后备
+if (stockAnalysisData.length === 0) {
+  stockAnalysisData = [
+    {
+      id: 1,
+      title: "日経平均の今後の動向と投資戦略",
+      summary: "日経平均の現在の価格水準とテクニカル分析に基づく今後の予測と投資戦略を詳しく解説します。",
+      source: "株式アナリスト",
+      created_at: "2025-01-14T10:30:00Z",
+      view_count: 4250,
+      category: "市場分析",
+      trend: "up",
+      author: "株式アナリスト",
+      tags: ["日経平均", "市場分析", "投資戦略", "テクニカル分析"],
+      slug: "nikkei-analysis-1"
+    },
+    {
+      id: 2,
+      title: "米国株のセクター別投資機会",
+      summary: "テクノロジー、ヘルスケア、金融など主要セクターの投資機会とリスクを詳しく分析します。",
+      source: "米国株専門家",
+      created_at: "2025-01-14T09:15:00Z",
+      view_count: 3890,
+      category: "セクター分析",
+      trend: "up",
+      author: "米国株専門家",
+      tags: ["米国株", "セクター分析", "投資機会", "リスク分析"],
+      slug: "us-stock-analysis-2"
+    }
+  ];
+}
+
+// 分页参数
+const currentPage = parseInt(Astro.url.searchParams.get('page') || '1');
+const itemsPerPage = 9;
+const totalPages = Math.ceil(stockAnalysisData.length / itemsPerPage);
+const startIndex = (currentPage - 1) * itemsPerPage;
+const endIndex = startIndex + itemsPerPage;
+const currentAnalyses = stockAnalysisData.slice(startIndex, endIndex);
+
+// 页面元数据
+const pageTitle = "個別株分析 | Financial Insight JP";
+const pageDescription = "最新の株式分析レポートと投資戦略を専門家が詳しく解説します。";
+const pageKeywords = "株式, 分析, 投資戦略, 個別銘柄, テクニカル分析, ファンダメンタル分析";
+---
+
+<Layout title={pageTitle} description={pageDescription} keywords={pageKeywords}>
+  <Navigation />
+  
+  <main class="main-content">
+    <!-- Hero Section -->
+    <section class="page-header">
+      <div class="container">
+        <div class="header-content">
+          <div class="header-icon">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <h1 class="page-title">個別株分析</h1>
+          <p class="page-description">
+            最新の株式市場分析とファンダメンタル分析レポートを専門家が詳しく解説
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analysis Section -->
+    <section class="analysis-section">
+      <div class="container">
+        <!-- Analysis Grid -->
+        <div class="analysis-grid">
+          {currentAnalyses.map((analysis, index) => (
+            <a href={`/stock-analysis/${analysis.slug || analysis.id}`} class="analysis-card glass">
+              <div class="card-header">
+                <span class="card-category">{analysis.category}</span>
+                <span class={`trend-indicator trend-${analysis.trend}`}>
+                  {analysis.trend === 'up' ? '📈' : analysis.trend === 'down' ? '📉' : '📊'}
+                </span>
+              </div>
+              
+              <div class="card-body">
+                <h2 class="card-title">{analysis.title}</h2>
+                <p class="card-summary">{analysis.summary}</p>
+              </div>
+
+              <div class="card-footer">
+                <div class="card-meta">
+                  <div class="meta-item">
+                    <i class="fas fa-eye"></i>
+                    <span>{analysis.view_count.toLocaleString()}回閲覧</span>
+                  </div>
+                  <div class="meta-item">
+                    <i class="fas fa-clock"></i>
+                    <span>{new Date(analysis.created_at).toLocaleDateString('ja-JP', { 
+                      month: 'numeric', 
+                      day: 'numeric',
+                      timeZone: 'Asia/Tokyo'
+                    })}日 {new Date(analysis.created_at).toLocaleTimeString('ja-JP', { 
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      timeZone: 'Asia/Tokyo'
+                    })}</span>
+                  </div>
+                </div>
+              </div>
+            </a>
+          ))}
+        </div>
+
+        <!-- Pagination -->
+        {totalPages > 1 && (
+          <div class="pagination">
+            {currentPage > 1 && (
+              <a href={`/stock-analysis?page=${currentPage - 1}`} class="pagination-btn">
+                <i class="fas fa-chevron-left"></i>
+                前へ
+              </a>
+            )}
+            
+            <div class="pagination-numbers">
+              {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                <a 
+                  href={`/stock-analysis?page=${page}`} 
+                  class={`pagination-number ${page === currentPage ? 'active' : ''}`}
+                >
+                  {page}
+                </a>
+              ))}
+            </div>
+            
+            {currentPage < totalPages && (
+              <a href={`/stock-analysis?page=${currentPage + 1}`} class="pagination-btn">
+                次へ
+                <i class="fas fa-chevron-right"></i>
+              </a>
+            )}
+          </div>
+        )}
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .main-content {
+    min-height: 100vh;
+    background: var(--bg-primary);
+  }
+
+  /* Page Header */
+  .page-header {
+    background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+    padding: 3rem 0 2rem;
+    text-align: center;
+    color: white;
+  }
+
+  .header-content {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .page-title {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+  }
+
+  .page-description {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  /* Analysis Section */
+  .analysis-section {
+    padding: 1.8rem 0;
+    background: var(--bg-primary);
+  }
+
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 3rem;
+  }
+
+  .analysis-card {
+    background: var(--bg-secondary);
+    border-radius: 12px;
+    padding: 2rem;
+    text-decoration: none;
+    color: inherit;
+    transition: all 0.3s ease;
+    border: 1px solid var(--border-light);
+    min-height: 320px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .analysis-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-large);
+    border-color: var(--primary);
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-category {
+    background: #2563eb;
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+
+  .trend-indicator {
+    font-size: 1.2rem;
+  }
+
+  .card-body {
+    flex: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+  }
+
+  .card-summary {
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+  }
+
+  .card-footer {
+    border-top: 1px solid var(--border-light);
+    padding-top: 1rem;
+  }
+
+  .card-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .meta-item i {
+    color: #2563eb;
+  }
+
+  /* Pagination */
+  .pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .pagination-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.8rem 1.5rem;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    text-decoration: none;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+  }
+
+  .pagination-btn:hover {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+  }
+
+  .pagination-numbers {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .pagination-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    text-decoration: none;
+    border-radius: 8px;
+    border: 1px solid var(--border-light);
+    transition: all 0.3s ease;
+  }
+
+  .pagination-number:hover,
+  .pagination-number.active {
+    background: #2563eb;
+    color: white;
+    border-color: #2563eb;
+  }
+
+  /* 响应式设计 */
+  @media (max-width: 768px) {
+    .page-header {
+      padding: 2rem 0 1.5rem;
+    }
+
+    .page-title {
+      font-size: 2rem;
+    }
+
+    .analysis-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+
+    .analysis-card {
+      padding: 1.5rem;
+    }
+
+    .card-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .pagination {
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .pagination-btn {
+      padding: 0.6rem 1rem;
+      font-size: 0.9rem;
+    }
+  }
+</style>

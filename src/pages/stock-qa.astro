@@ -1,0 +1,112 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Header from '../components/Header.astro';
+---
+
+<Layout title="Stock Q&A - Investment Guidance & Education">
+  <Header />
+  
+  <main class="page-content">
+    <div class="container">
+      <div class="page-header">
+        <h1 class="page-title">Stock Q&A</h1>
+        <p class="page-description">
+          Investment guidance and stock market education from financial experts
+        </p>
+      </div>
+      
+      <div class="coming-soon">
+        <div class="coming-soon-content">
+          <i class="fas fa-comments coming-soon-icon"></i>
+          <h2>Coming Soon</h2>
+          <p>Our financial experts are preparing comprehensive stock market guidance.</p>
+        </div>
+      </div>
+    </div>
+  </main>
+</Layout>
+
+<style>
+  .page-content {
+    padding: 1.8rem 0 1.2rem;
+    min-height: 100vh;
+  }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 4rem;
+  }
+
+  .page-title {
+    font-size: 3rem;
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 1rem;
+  }
+
+  .page-description {
+    font-size: 1.2rem;
+    color: var(--text-secondary);
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .coming-soon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+  }
+
+  .coming-soon-content {
+    text-align: center;
+    padding: 3rem;
+    background: var(--gradient-surface);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .coming-soon-icon {
+    font-size: 4rem;
+    color: var(--accent-primary);
+    margin-bottom: 1.5rem;
+  }
+
+  .coming-soon-content h2 {
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+  }
+
+  .coming-soon-content p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+  }
+
+  @media (max-width: 768px) {
+    .page-title {
+      font-size: 2.5rem;
+    }
+
+    .page-description {
+      font-size: 1.1rem;
+    }
+
+    .coming-soon-content {
+      padding: 2rem;
+    }
+
+    .coming-soon-icon {
+      font-size: 3rem;
+    }
+
+    .coming-soon-content h2 {
+      font-size: 1.5rem;
+    }
+  }
+</style>

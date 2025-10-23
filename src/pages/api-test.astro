@@ -1,0 +1,407 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { apiClient } from '../lib/api';
+
+// 测试API连接
+let healthStatus = null;
+let articles = [];
+let analyses = [];
+let error = null;
+
+try {
+  // 健康检查
+  const health = await apiClient.healthCheck();
+  healthStatus = health;
+
+  // 获取文章列表
+  const articlesResponse = await apiClient.getArticles({ limit: 5, category: 'crypto-news' });
+  if (articlesResponse.success && articlesResponse.data) {
+    articles = articlesResponse.data;
+  }
+
+  // 获取分析列表
+  const analysesResponse = await apiClient.getAnalyses({ limit: 5, type: 'crypto-analysis' });
+  if (analysesResponse.success && analysesResponse.data) {
+    analyses = analysesResponse.data;
+  }
+} catch (e) {
+  error = e.message;
+  console.error('API调用失败:', e);
+}
+---
+
+<Layout title="API测试 - Financial Insight JP">
+  <main class="container">
+    <div class="test-header">
+      <h1>🧪 API连接测试</h1>
+      <p>测试前后端API对接状态</p>
+    </div>
+
+    <!-- 健康检查 -->
+    <section class="test-section">
+      <h2>1. 健康检查</h2>
+      {healthStatus ? (
+        <div class="status-card success">
+          <div class="status-icon">✅</div>
+          <div class="status-content">
+            <h3>后端服务运行正常</h3>
+            <dl>
+              <dt>状态:</dt>
+              <dd>{healthStatus.status}</dd>
+              <dt>服务:</dt>
+              <dd>{healthStatus.service}</dd>
+              <dt>版本:</dt>
+              <dd>{healthStatus.version}</dd>
+              <dt>环境:</dt>
+              <dd>{healthStatus.environment}</dd>
+              <dt>时间戳:</dt>
+              <dd>{healthStatus.timestamp}</dd>
+            </dl>
+          </div>
+        </div>
+      ) : (
+        <div class="status-card error">
+          <div class="status-icon">❌</div>
+          <div class="status-content">
+            <h3>后端服务连接失败</h3>
+            <p>{error || '无法连接到后端API'}</p>
+            <p class="hint">请确保后端服务在 http://localhost:3002 运行</p>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- 文章API测试 -->
+    <section class="test-section">
+      <h2>2. 文章API测试</h2>
+      {articles.length > 0 ? (
+        <div class="status-card success">
+          <div class="status-icon">✅</div>
+          <div class="status-content">
+            <h3>成功获取 {articles.length} 篇文章</h3>
+            <div class="data-list">
+              {articles.map(article => (
+                <div class="data-item">
+                  <h4>{article.title}</h4>
+                  <div class="data-meta">
+                    <span>📝 {article.category}</span>
+                    <span>👁️ {article.viewCount} views</span>
+                    <span>⏰ {new Date(article.createdAt).toLocaleDateString('ja-JP')}</span>
+                  </div>
+                  <p class="data-summary">{article.summary}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div class="status-card warning">
+          <div class="status-icon">⚠️</div>
+          <div class="status-content">
+            <h3>暂无文章数据</h3>
+            <p>数据库可能还未初始化，请运行：</p>
+            <pre>cd backend && npm run db:seed</pre>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- 分析API测试 -->
+    <section class="test-section">
+      <h2>3. 分析API测试</h2>
+      {analyses.length > 0 ? (
+        <div class="status-card success">
+          <div class="status-icon">✅</div>
+          <div class="status-content">
+            <h3>成功获取 {analyses.length} 个分析报告</h3>
+            <div class="data-list">
+              {analyses.map(analysis => (
+                <div class="data-item">
+                  <h4>{analysis.title}</h4>
+                  <div class="data-meta">
+                    <span>📊 {analysis.symbol}</span>
+                    <span>💡 {analysis.recommendation || 'N/A'}</span>
+                    <span>🎯 {analysis.confidence || 0}% 信心度</span>
+                  </div>
+                  <p class="data-summary">{analysis.summary}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div class="status-card warning">
+          <div class="status-icon">⚠️</div>
+          <div class="status-content">
+            <h3>暂无分析数据</h3>
+            <p>数据库可能还未初始化，请运行：</p>
+            <pre>cd backend && npm run db:seed</pre>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <!-- API端点列表 -->
+    <section class="test-section">
+      <h2>4. 可用API端点</h2>
+      <div class="api-endpoints">
+        <div class="endpoint-group">
+          <h3>文章相关</h3>
+          <ul>
+            <li><code>GET /api/v1/articles</code> - 获取文章列表</li>
+            <li><code>GET /api/v1/articles/:id</code> - 获取单篇文章</li>
+            <li><code>GET /api/v1/articles/popular</code> - 获取热门文章</li>
+            <li><code>GET /api/v1/articles/featured</code> - 获取特色文章</li>
+            <li><code>GET /api/v1/articles/search</code> - 搜索文章</li>
+          </ul>
+        </div>
+        <div class="endpoint-group">
+          <h3>分析相关</h3>
+          <ul>
+            <li><code>GET /api/v1/analysis</code> - 获取分析列表</li>
+            <li><code>GET /api/v1/analysis/:id</code> - 获取单个分析</li>
+            <li><code>GET /api/v1/analysis/popular</code> - 获取热门分析</li>
+            <li><code>GET /api/v1/analysis/latest</code> - 获取最新分析</li>
+            <li><code>GET /api/v1/analysis/symbol/:symbol</code> - 根据符号获取</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 使用说明 -->
+    <section class="test-section">
+      <h2>5. 使用说明</h2>
+      <div class="instructions">
+        <div class="instruction-card">
+          <h3>🚀 启动后端服务</h3>
+          <pre>cd backend
+./start-dev.sh</pre>
+        </div>
+        <div class="instruction-card">
+          <h3>🌱 初始化数据库</h3>
+          <pre>cd backend
+npm run db:setup</pre>
+        </div>
+        <div class="instruction-card">
+          <h3>🧪 测试API</h3>
+          <pre>cd backend
+node test-api.js</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+</Layout>
+
+<style>
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+  }
+
+  .test-header {
+    text-align: center;
+    margin-bottom: 3rem;
+  }
+
+  .test-header h1 {
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+    color: #1f6feb;
+  }
+
+  .test-header p {
+    font-size: 1.1rem;
+    color: #8b949e;
+  }
+
+  .test-section {
+    margin-bottom: 3rem;
+    padding: 2rem;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .test-section h2 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: #c9d1d9;
+  }
+
+  .status-card {
+    display: flex;
+    gap: 1.5rem;
+    padding: 1.5rem;
+    border-radius: 8px;
+    border: 2px solid;
+  }
+
+  .status-card.success {
+    background: rgba(35, 134, 54, 0.1);
+    border-color: #238636;
+  }
+
+  .status-card.error {
+    background: rgba(218, 54, 51, 0.1);
+    border-color: #da3633;
+  }
+
+  .status-card.warning {
+    background: rgba(245, 158, 11, 0.1);
+    border-color: #f59e0b;
+  }
+
+  .status-icon {
+    font-size: 2rem;
+  }
+
+  .status-content {
+    flex: 1;
+  }
+
+  .status-content h3 {
+    margin: 0 0 1rem 0;
+    color: #c9d1d9;
+  }
+
+  .status-content dl {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 0.5rem 1rem;
+    font-size: 0.9rem;
+  }
+
+  .status-content dt {
+    font-weight: 600;
+    color: #8b949e;
+  }
+
+  .status-content dd {
+    margin: 0;
+    color: #c9d1d9;
+  }
+
+  .hint {
+    margin-top: 1rem;
+    padding: 0.75rem;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 4px;
+    font-size: 0.9rem;
+  }
+
+  .data-list {
+    margin-top: 1rem;
+  }
+
+  .data-item {
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .data-item:last-child {
+    margin-bottom: 0;
+  }
+
+  .data-item h4 {
+    margin: 0 0 0.5rem 0;
+    color: #58a6ff;
+    font-size: 1rem;
+  }
+
+  .data-meta {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.85rem;
+    color: #8b949e;
+  }
+
+  .data-summary {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #c9d1d9;
+    line-height: 1.5;
+  }
+
+  .api-endpoints {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 2rem;
+  }
+
+  .endpoint-group h3 {
+    margin-bottom: 1rem;
+    color: #58a6ff;
+  }
+
+  .endpoint-group ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .endpoint-group li {
+    padding: 0.5rem;
+    margin-bottom: 0.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 4px;
+  }
+
+  .endpoint-group code {
+    color: #f0883e;
+    font-family: 'Courier New', monospace;
+    font-size: 0.9rem;
+  }
+
+  .instructions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .instruction-card {
+    padding: 1.5rem;
+    background: rgba(255, 255, 255, 0.03);
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .instruction-card h3 {
+    margin: 0 0 1rem 0;
+    color: #58a6ff;
+    font-size: 1.1rem;
+  }
+
+  pre {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 1rem;
+    border-radius: 4px;
+    overflow-x: auto;
+    color: #7ee787;
+    font-size: 0.9rem;
+    margin: 0;
+  }
+
+  @media (max-width: 768px) {
+    .container {
+      padding: 1rem;
+    }
+
+    .test-header h1 {
+      font-size: 2rem;
+    }
+
+    .status-card {
+      flex-direction: column;
+    }
+
+    .api-endpoints,
+    .instructions {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+

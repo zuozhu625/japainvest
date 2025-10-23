@@ -1,0 +1,70 @@
+{
+  "name": "daily-crypto-analysis-agent",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "每日数字货币行情分析智能体 - 使用 DeepSeek 大语言模型进行专业的数字货币市场分析",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "nodemon index.js",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "analysis": "node scripts/run-analysis.js",
+    "health": "node scripts/health-check.js",
+    "setup": "node scripts/setup.js",
+    "start:all-apis": "node agents/start-all-analysis-apis.js",
+    "start:crypto-analysis": "node agents/crypto-analysis-api.js",
+    "start:us-stock-analysis": "node agents/us-stock-analysis-api.js",
+    "start:jp-stock-analysis": "node agents/jp-stock-analysis-api.js",
+    "start:hk-stock-analysis": "node agents/hk-stock-analysis-api.js",
+    "start:crypto-individual": "node agents/crypto-individual-api.js",
+    "start:stock-individual": "node agents/stock-individual-api.js"
+  },
+  "keywords": [
+    "cryptocurrency",
+    "market-analysis",
+    "deepseek",
+    "langchain",
+    "ai-agent",
+    "japanese",
+    "financial-analysis"
+  ],
+  "author": "AI Financial Analysis Team",
+  "license": "MIT",
+  "dependencies": {
+    "@langchain/openai": "^0.0.28",
+    "@prisma/client": "^5.22.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "express-rate-limit": "^7.1.5",
+    "helmet": "^7.1.0",
+    "moment": "^2.29.4",
+    "moment-timezone": "^0.6.0",
+    "node-cron": "^4.2.1",
+    "redis": "^4.6.11"
+  },
+  "devDependencies": {
+    "eslint": "^8.55.0",
+    "eslint-config-standard": "^17.1.0",
+    "eslint-plugin-import": "^2.29.0",
+    "eslint-plugin-node": "^11.1.0",
+    "eslint-plugin-promise": "^6.1.1",
+    "jest": "^29.7.0",
+    "nodemon": "^3.0.2"
+  },
+  "engines": {
+    "node": ">=16.0.0",
+    "npm": ">=8.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/your-org/daily-crypto-analysis-agent.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-org/daily-crypto-analysis-agent/issues"
+  },
+  "homepage": "https://github.com/your-org/daily-crypto-analysis-agent#readme"
+}

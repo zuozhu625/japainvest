@@ -1,0 +1,239 @@
+// ========================================
+// 个股分析和专家分析专用表
+// 完全独立于原始数据抓取，用于存储AI生成的分析报告
+// ========================================
+
+// 数字货币个股分析表
+model CryptoIndividualAnalysis {
+  id                  String    @id @default(cuid())
+  symbol              String    // 如: BTC, ETH, ADA
+  symbolName          String    // 如: Bitcoin, Ethereum, Cardano
+  analysisType        String    @default("individual") // individual
+  title               String    // 分析标题
+  content             String    @db.Text // 详细分析内容（markdown格式）
+  summary             String?   @db.Text // 分析摘要
+  slug                String    @unique // URL友好的标识符
+  recommendation      String?   // 投资建议: buy, sell, hold, strong_buy, strong_sell
+  priceTarget         Decimal?  @db.Decimal(15, 8) // 目标价格
+  currentPrice        Decimal?  @db.Decimal(15, 8) // 当前价格
+  targetDate          DateTime? // 目标达成日期
+  confidence          Int?      // 信心度 1-100
+  riskLevel           String?   // 风险等级: low, medium, high, very_high
+  marketSentiment     String?   // 市场情绪: bullish, bearish, neutral
+  
+  // 市场数据
+  marketCap           Decimal?  @db.Decimal(20, 2) // 市值
+  volume24h           Decimal?  @db.Decimal(20, 2) // 24小时交易量
+  priceChange24h      Decimal?  @db.Decimal(10, 4) // 24小时价格变化%
+  priceChange7d       Decimal?  @db.Decimal(10, 4) // 7天价格变化%
+  priceChange30d      Decimal?  @db.Decimal(10, 4) // 30天价格变化%
+  
+  // 技术指标和基本面数据
+  technicalIndicators Json?     // 技术指标数据
+  fundamentalData     Json?     // 基本面数据
+  keyEvents           String[]  // 关键事件
+  
+  // 元数据
+  aiModel             String?   // 使用的AI模型（如: gpt-4, deepseek）
+  dataSource          String[]  // 数据来源
+  authorId            String    // 分析师ID（AI或人工）
+  language            String    @default("ja") // 语言
+  
+  // 发布状态
+  status              String    @default("published") // published, draft, archived
+  featured            Boolean   @default(false) // 是否推荐
+  viewCount           Int       @default(0) // 浏览次数
+  publishedAt         DateTime? // 发布时间
+  
+  // 时间戳
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  // 关联
+  author              Author    @relation("CryptoIndividualAnalysisAuthor", fields: [authorId], references: [id])
+
+  @@index([symbol, status, publishedAt])
+  @@index([recommendation, publishedAt])
+  @@index([marketCap, publishedAt])
+  @@index([priceChange24h, publishedAt])
+  @@index([slug])
+  @@index([authorId])
+  @@map("crypto_individual_analysis")
+}
+
+// 股票个股分析表
+model StockIndividualAnalysis {
+  id                  String    @id @default(cuid())
+  symbol              String    // 如: AAPL, TSLA, 7203.T
+  symbolName          String    // 如: Apple Inc., Tesla Inc., トヨタ自動車
+  market              String    // US, JP, HK
+  exchange            String?   // NYSE, NASDAQ, TSE, HKEX
+  analysisType        String    @default("individual") // individual
+  title               String    // 分析标题
+  content             String    @db.Text // 详细分析内容（markdown格式）
+  summary             String?   @db.Text // 分析摘要
+  slug                String    @unique // URL友好的标识符
+  recommendation      String?   // 投资建议: buy, sell, hold, strong_buy, strong_sell
+  priceTarget         Decimal?  @db.Decimal(15, 8) // 目标价格
+  currentPrice        Decimal?  @db.Decimal(15, 8) // 当前价格
+  targetDate          DateTime? // 目标达成日期
+  confidence          Int?      // 信心度 1-100
+  riskLevel           String?   // 风险等级: low, medium, high, very_high
+  marketSentiment     String?   // 市场情绪: bullish, bearish, neutral
+  
+  // 市场数据
+  marketCap           Decimal?  @db.Decimal(20, 2) // 市值
+  volume24h           Decimal?  @db.Decimal(20, 2) // 24小时交易量
+  priceChange24h      Decimal?  @db.Decimal(10, 4) // 24小时价格变化%
+  priceChange7d       Decimal?  @db.Decimal(10, 4) // 7天价格变化%
+  priceChange30d      Decimal?  @db.Decimal(10, 4) // 30天价格变化%
+  
+  // 技术指标和基本面数据
+  technicalIndicators Json?     // 技术指标数据
+  fundamentalData     Json?     // 基本面数据
+  keyEvents           String[]  // 关键事件
+  sector              String?   // 行业板块
+  industry            String?   // 细分行业
+  
+  // 元数据
+  aiModel             String?   // 使用的AI模型
+  dataSource          String[]  // 数据来源
+  authorId            String    // 分析师ID
+  language            String    @default("ja") // 语言
+  
+  // 发布状态
+  status              String    @default("published") // published, draft, archived
+  featured            Boolean   @default(false) // 是否推荐
+  viewCount           Int       @default(0) // 浏览次数
+  publishedAt         DateTime? // 发布时间
+  
+  // 时间戳
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  // 关联
+  author              Author    @relation("StockIndividualAnalysisAuthor", fields: [authorId], references: [id])
+
+  @@index([symbol, market, status, publishedAt])
+  @@index([recommendation, publishedAt])
+  @@index([marketCap, publishedAt])
+  @@index([priceChange24h, publishedAt])
+  @@index([sector, market])
+  @@index([slug])
+  @@index([authorId])
+  @@map("stock_individual_analysis")
+}
+
+// 数字货币专家分析表（市场分析、趋势分析）
+model CryptoExpertAnalysis {
+  id                  String    @id @default(cuid())
+  analysisType        String    // market_overview, trend_analysis, sector_analysis
+  title               String    // 分析标题
+  content             String    @db.Text // 详细分析内容（markdown格式）
+  summary             String?   @db.Text // 分析摘要
+  slug                String    @unique // URL友好的标识符
+  
+  // 分析范围
+  symbols             String[]  // 涉及的币种符号
+  marketSegment       String?   // 市场细分: defi, nft, layer1, layer2等
+  timeframe           String?   // 分析时间框架: daily, weekly, monthly
+  
+  // 市场观点
+  marketOutlook       String?   // 市场展望: bullish, bearish, neutral
+  keyInsights         String[]  // 关键洞察
+  recommendations     String[]  // 投资建议
+  riskFactors         String[]  // 风险因素
+  
+  // 市场数据摘要
+  totalMarketCap      Decimal?  @db.Decimal(20, 2) // 总市值
+  totalVolume24h      Decimal?  @db.Decimal(20, 2) // 总交易量
+  btcDominance        Decimal?  @db.Decimal(10, 4) // BTC市场占有率%
+  
+  // 技术分析数据
+  technicalSummary    Json?     // 技术分析摘要
+  sentimentAnalysis   Json?     // 情绪分析数据
+  
+  // 元数据
+  aiModel             String?   // 使用的AI模型
+  dataSource          String[]  // 数据来源
+  authorId            String    // 分析师ID
+  language            String    @default("ja") // 语言
+  
+  // 发布状态
+  status              String    @default("published") // published, draft, archived
+  featured            Boolean   @default(false) // 是否推荐
+  viewCount           Int       @default(0) // 浏览次数
+  publishedAt         DateTime? // 发布时间
+  
+  // 时间戳
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  // 关联
+  author              Author    @relation("CryptoExpertAnalysisAuthor", fields: [authorId], references: [id])
+
+  @@index([analysisType, status, publishedAt])
+  @@index([marketSegment, publishedAt])
+  @@index([marketOutlook, publishedAt])
+  @@index([slug])
+  @@index([authorId])
+  @@map("crypto_expert_analysis")
+}
+
+// 股票专家分析表（市场分析、板块分析）
+model StockExpertAnalysis {
+  id                  String    @id @default(cuid())
+  analysisType        String    // market_overview, sector_analysis, trend_analysis
+  market              String    // US, JP, HK
+  title               String    // 分析标题
+  content             String    @db.Text // 详细分析内容（markdown格式）
+  summary             String?   @db.Text // 分析摘要
+  slug                String    @unique // URL友好的标识符
+  
+  // 分析范围
+  symbols             String[]  // 涉及的股票代码
+  sectors             String[]  // 涉及的行业板块
+  timeframe           String?   // 分析时间框架: daily, weekly, monthly
+  
+  // 市场观点
+  marketOutlook       String?   // 市场展望: bullish, bearish, neutral
+  keyInsights         String[]  // 关键洞察
+  recommendations     String[]  // 投资建议
+  riskFactors         String[]  // 风险因素
+  
+  // 市场数据摘要
+  indexLevel          Decimal?  @db.Decimal(12, 4) // 指数水平
+  indexChange         Decimal?  @db.Decimal(10, 4) // 指数变化%
+  totalVolume         Decimal?  @db.Decimal(20, 2) // 总交易量
+  
+  // 技术分析数据
+  technicalSummary    Json?     // 技术分析摘要
+  sentimentAnalysis   Json?     // 情绪分析数据
+  sectorPerformance   Json?     // 板块表现数据
+  
+  // 元数据
+  aiModel             String?   // 使用的AI模型
+  dataSource          String[]  // 数据来源
+  authorId            String    // 分析师ID
+  language            String    @default("ja") // 语言
+  
+  // 发布状态
+  status              String    @default("published") // published, draft, archived
+  featured            Boolean   @default(false) // 是否推荐
+  viewCount           Int       @default(0) // 浏览次数
+  publishedAt         DateTime? // 发布时间
+  
+  // 时间戳
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  
+  // 关联
+  author              Author    @relation("StockExpertAnalysisAuthor", fields: [authorId], references: [id])
+
+  @@index([analysisType, market, status, publishedAt])
+  @@index([marketOutlook, market, publishedAt])
+  @@index([slug])
+  @@index([authorId])
+  @@map("stock_expert_analysis")
+}
+

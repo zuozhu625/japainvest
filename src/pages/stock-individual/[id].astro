@@ -1,0 +1,17 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import AutoDetailPage from '../../components/AutoDetailPage.astro';
+
+const { id } = Astro.params;
+
+if (!id) {
+  return Astro.redirect('/stock-individual');
+}
+---
+
+<Layout title="株式個別分析詳細 | 金融インサイト">
+  <AutoDetailPage
+    articleId={id}
+    category="stock-individual"
+  />
+</Layout>

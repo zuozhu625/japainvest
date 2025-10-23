@@ -1,0 +1,732 @@
+---
+// 暗号通貨分析列表页面 - 与其他页面设计完全一致
+export const prerender = false; // 确保每次请求都重新渲染
+
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+
+// 分页参数
+const currentPage = parseInt(Astro.url.searchParams.get('page') || '1');
+const itemsPerPage = 18; // 每页显示18条分析（3列x6行）
+
+// 从后端API获取真实的数字货币个股分析数据
+let cryptoAnalysisData = [];
+let totalCount = 0;
+
+try {
+  console.log('🔍 开始获取数字货币个股分析数据...');
+  const response = await fetch(`http://127.0.0.1:8090/api/v1/crypto-individual?limit=${itemsPerPage}&page=${currentPage}`, {
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  
+  if (response.ok) {
+    const data = await response.json();
+    console.log('✅ API调用成功，数据条数:', data.data?.length || 0);
+    if (data.success && data.data) {
+      cryptoAnalysisData = data.data.map(analysis => ({
+        id: analysis.id,
+        title: analysis.title,
+        summary: analysis.summary,
+        source: analysis.source || analysis.author?.name || "AI 暗号通貨アナリスト",
+        created_at: analysis.createdAt || analysis.created_at,
+        view_count: analysis.view_count || 0,
+        category: analysis.category || `${analysis.symbol} - ${analysis.market}市場`,
+        trend: getTrendFromContent(analysis.title, analysis.summary),
+        slug: analysis.slug || analysis.id,
+        author: analysis.author?.name || "AI 暗号通貨アナリスト",
+        symbol: analysis.symbol,
+        market: analysis.market
+      }));
+      totalCount = data.pagination?.totalCount || cryptoAnalysisData.length;
+    }
+  }
+} catch (error) {
+  console.error('Failed to fetch crypto analysis:', error);
+  // 如果API失败，使用默认数据
+  cryptoAnalysisData = [
+    {
+      id: 'fallback-1',
+      title: "API接続エラー",
+      summary: "現在、分析データの取得に問題があります。しばらくしてから再度お試しください。",
+      source: "システム",
+      created_at: new Date().toISOString(),
+      view_count: 0,
+      category: "システム",
+      trend: "neutral"
+    }
+  ];
+  totalCount = 1;
+}
+
+// 根据内容判断趋势的函数
+function getTrendFromContent(title, summary) {
+  const bullishKeywords = ['上昇', '突破', '新高', '成長', '増加', '好調', '成功', '利益', '上向き', '強気'];
+  const bearishKeywords = ['下落', '暴落', '減少', '悪化', '損失', '下向き', '調整', '不安', '弱気'];
+  
+  const content = (title + ' ' + summary).toLowerCase();
+  
+  const bullishCount = bullishKeywords.filter(keyword => content.includes(keyword)).length;
+  const bearishCount = bearishKeywords.filter(keyword => content.includes(keyword)).length;
+  
+  if (bullishCount > bearishCount) return 'up';
+  if (bearishCount > bullishCount) return 'down';
+  return 'neutral';
+}
+
+// 计算总页数
+const totalPages = Math.ceil(totalCount / itemsPerPage);
+const currentAnalysis = cryptoAnalysisData; // 后端已经分页，直接使用返回的数据
+
+// 分页数字生成
+const generatePaginationNumbers = () => {
+  const pages = [];
+  const maxPages = Math.min(totalPages, 7);
+  
+  for (let i = 0; i < maxPages; i++) {
+    let pageNum;
+    if (totalPages <= 7) {
+      pageNum = i + 1;
+    } else if (currentPage <= 4) {
+      pageNum = i + 1;
+    } else if (currentPage >= totalPages - 3) {
+      pageNum = totalPages - 6 + i;
+    } else {
+      pageNum = currentPage - 3 + i;
+    }
+    pages.push(pageNum);
+  }
+  
+  return pages;
+};
+
+const paginationNumbers = generatePaginationNumbers();
+
+// SEO元数据
+const pageTitle = `暗号通貨分析 - 専門家による市場分析レポート | 金融インサイト`;
+const pageDescription = `最新の暗号通貨市場分析とテクニカル分析レポートを専門家が詳しく解説。ビットコイン、イーサリアムなどの価格動向と投資戦略をお届けします。`;
+const pageKeywords = "暗号通貨, 分析, ビットコイン, イーサリアム, 市場分析, テクニカル分析, 投資戦略, 価格予測";
+
+// 结构化数据
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "暗号通貨分析",
+  "description": pageDescription,
+  "url": Astro.url.href,
+  "mainEntity": {
+    "@type": "ItemList",
+    "itemListElement": currentAnalysis.map((analysis, index) => ({
+      "@type": "AnalysisNewsArticle",
+      "position": index + 1,
+      "headline": analysis.title,
+      "description": analysis.summary,
+      "datePublished": analysis.created_at,
+      "author": {
+        "@type": "Organization",
+        "name": "金融インサイト"
+      }
+    }))
+  }
+};
+---
+
+<Layout 
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  structuredData={structuredData}
+>
+  <Navigation />
+  
+  <!-- Page Header - 简洁的子版块风格 -->
+  <section class="page-header">
+    <div class="container">
+      <div class="header-content">
+        <h1 class="header-title">
+          <div class="header-icon">
+            <i class="fas fa-chart-pie"></i>
+          </div>
+          <span>暗号通貨分析</span>
+        </h1>
+        <p class="header-description">
+          最新の暗号通貨市場分析とテクニカル分析レポートを専門家が詳しく解説します
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Analysis Grid Section -->
+  <section class="analysis-section">
+    <div class="container">
+      <!-- Analysis Grid - 精致的媒体块 -->
+      <div class="analysis-grid">
+        {currentAnalysis.map((analysis, index) => (
+          <a href={`/crypto-analysis/${analysis.id}`} class="analysis-card glass" style={`animation-delay: ${index * 0.1}s`}>
+            <!-- 卡片装饰 -->
+            <div class="card-decoration"></div>
+            
+            <!-- 头部 -->
+            <div class="card-header">
+              <div class="card-icon">
+                <i class="fas fa-chart-pie"></i>
+              </div>
+              <div class="card-category">{analysis.category}</div>
+            </div>
+
+            <!-- 内容 -->
+            <div class="card-content">
+              <h2 class="card-title">{analysis.title}</h2>
+              <p class="card-summary">{analysis.summary}</p>
+            </div>
+
+            <!-- 底部 -->
+            <div class="card-footer">
+              <div class="card-meta">
+                <div class="meta-item">
+                  <i class="fas fa-eye"></i>
+                  <span>{analysis.view_count.toLocaleString()} 回閲覧</span>
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-clock"></i>
+                  <span>{new Date(analysis.created_at).toLocaleDateString('ja-JP', { 
+                    month: 'numeric', 
+                    day: 'numeric',
+                    timeZone: 'Asia/Tokyo'
+                  })}日 {new Date(analysis.created_at).toLocaleTimeString('ja-JP', { 
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: 'Asia/Tokyo'
+                  })}</span>
+                </div>
+              </div>
+              
+              {analysis.trend && (
+                <div class={`trend-indicator trend-${analysis.trend}`}>
+                  <i class={`fas fa-arrow-${analysis.trend === 'up' ? 'up' : analysis.trend === 'down' ? 'down' : 'right'}`}></i>
+                </div>
+              )}
+            </div>
+
+            <!-- 箭头指示器 -->
+            <div class="card-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </a>
+        ))}
+      </div>
+
+      <!-- Pagination - 精致的分页控件 -->
+      {totalPages > 1 && (
+        <div class="pagination">
+          <div class="pagination-info glass">
+            <span>ページ</span>
+            <span class="current-page">{currentPage}</span>
+            <span>/</span>
+            <span>{totalPages}</span>
+            <span class="divider">•</span>
+            <span>全 {totalCount} 件</span>
+          </div>
+          
+          <div class="pagination-controls">
+            {currentPage > 1 && (
+              <a href={`/crypto-analysis?page=${currentPage - 1}`} class="pagination-btn glass">
+                <i class="fas fa-chevron-left"></i>
+              </a>
+            )}
+            
+            <div class="pagination-numbers">
+              {paginationNumbers.map(pageNum => (
+                <a 
+                  href={`/crypto-analysis?page=${pageNum}`}
+                  class={`pagination-number glass ${pageNum === currentPage ? 'active' : ''}`}
+                >
+                  {pageNum}
+                </a>
+              ))}
+            </div>
+            
+            {currentPage < totalPages && (
+              <a href={`/crypto-analysis?page=${currentPage + 1}`} class="pagination-btn glass">
+                <i class="fas fa-chevron-right"></i>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Page Header - 简洁的子版块风格 */
+  .page-header {
+    padding: 3rem 0 2rem;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .header-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: var(--gradient-bull);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--accent-gold);
+    box-shadow: 0 6px 20px rgba(35, 134, 54, 0.35);
+    flex-shrink: 0;
+  }
+
+  .header-description {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* Analysis Section */
+  .analysis-section {
+    padding: 1.8rem 0;
+    background: var(--bg-primary);
+  }
+
+  .analysis-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  /* 响应式网格布局 - 优化为18个媒体块 */
+  @media (min-width: 1400px) {
+    .analysis-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1200px) and (max-width: 1399px) {
+    .analysis-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .analysis-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 480px) and (max-width: 767px) {
+    .analysis-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .analysis-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  /* Analysis Card - 精致的毛玻璃媒体块 */
+  .analysis-card {
+    position: relative;
+    padding: 2rem;
+    border-radius: var(--border-radius-xl);
+    backdrop-filter: blur(12px);
+    background: rgba(22, 27, 34, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: all var(--transition-normal);
+    animation: fadeInUp 0.6s ease-out;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    min-height: 320px; /* 统一卡片高度，与首页保持一致 */
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .analysis-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent-primary);
+    box-shadow: 0 12px 32px rgba(31, 111, 235, 0.4);
+    background: rgba(22, 27, 34, 0.8);
+  }
+
+  .card-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--gradient-primary);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+  }
+
+  .analysis-card:hover .card-decoration {
+    opacity: 1;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-icon {
+    width: 48px;
+    height: 48px;
+    background: var(--gradient-bull);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    color: var(--accent-gold);
+    box-shadow: 0 4px 12px rgba(35, 134, 54, 0.3);
+  }
+
+  .card-category {
+    padding: 0.5rem 1rem;
+    background: rgba(31, 111, 235, 0.15);
+    border: 1px solid rgba(31, 111, 235, 0.3);
+    border-radius: var(--border-radius-md);
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: var(--accent-primary);
+  }
+
+  .card-content {
+    flex: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+    transition: color var(--transition-normal);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .analysis-card:hover .card-title {
+    color: var(--accent-primary);
+  }
+
+  .card-summary {
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+  }
+
+  .meta-item i {
+    color: var(--accent-primary);
+    font-size: 0.9rem;
+  }
+
+  .trend-indicator {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .trend-up {
+    background: rgba(35, 134, 54, 0.2);
+    color: var(--accent-bull);
+  }
+
+  .trend-down {
+    background: rgba(218, 54, 51, 0.2);
+    color: var(--accent-bear);
+  }
+
+  .trend-neutral {
+    background: rgba(139, 148, 158, 0.2);
+    color: var(--text-tertiary);
+  }
+
+  .card-arrow {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    width: 40px;
+    height: 40px;
+    background: var(--gradient-primary);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all var(--transition-normal);
+    box-shadow: 0 4px 12px rgba(31, 111, 235, 0.4);
+  }
+
+  .analysis-card:hover .card-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Pagination - 精致的分页 */
+  .pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 4rem;
+  }
+
+  .pagination-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2rem;
+    border-radius: var(--border-radius-lg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    font-size: 0.95rem;
+    color: var(--text-secondary);
+  }
+
+  .current-page {
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--accent-primary);
+  }
+
+  .divider {
+    color: var(--text-tertiary);
+  }
+
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .pagination-btn {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-lg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    text-decoration: none;
+    transition: all var(--transition-normal);
+    font-size: 1rem;
+  }
+
+  .pagination-btn:hover {
+    border-color: var(--accent-primary);
+    background: rgba(31, 111, 235, 0.1);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(31, 111, 235, 0.3);
+  }
+
+  .pagination-numbers {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  .pagination-number {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--border-radius-lg);
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 500;
+    transition: all var(--transition-normal);
+  }
+
+  .pagination-number:hover {
+    border-color: var(--accent-primary);
+    background: rgba(31, 111, 235, 0.1);
+    transform: translateY(-2px);
+  }
+
+  .pagination-number.active {
+    background: var(--gradient-primary);
+    border-color: transparent;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(31, 111, 235, 0.4);
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1400px) {
+    .analysis-grid {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
+
+  @media (max-width: 1200px) {
+    .analysis-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .analysis-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-header {
+      padding: 2rem 0 1.5rem;
+    }
+
+    .header-title {
+      font-size: 2rem;
+      gap: 0.875rem;
+    }
+
+    .header-icon {
+      width: 48px;
+      height: 48px;
+      font-size: 1.5rem;
+      border-radius: 12px;
+    }
+
+    .header-description {
+      font-size: 1.05rem;
+    }
+
+    .analysis-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .card-meta {
+      gap: 1rem;
+    }
+
+    .meta-item {
+      font-size: 0.75rem;
+    }
+
+    .pagination-controls {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .header-title {
+      font-size: 1.5rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .header-icon {
+      width: 40px;
+      height: 40px;
+      font-size: 1.25rem;
+      border-radius: 10px;
+    }
+
+    .header-description {
+      font-size: 0.95rem;
+    }
+
+    .card-arrow {
+      bottom: 1.5rem;
+      right: 1.5rem;
+    }
+
+    .pagination-btn,
+    .pagination-number {
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>

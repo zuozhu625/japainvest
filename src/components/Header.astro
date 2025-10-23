@@ -1,0 +1,359 @@
+---
+// 日语版导航数据
+const navItems = [
+  { name: 'ホーム', href: '/', icon: 'fas fa-home' },
+  { name: '暗号通貨ニュース', href: '/crypto-news', icon: 'fab fa-bitcoin' },
+  { name: '株式ニュース', href: '/stock-news', icon: 'fas fa-chart-line' },
+  { name: '専門家の洞察', href: '/expert-insight', icon: 'fas fa-user-tie' },
+  { name: '暗号通貨分析', href: '/crypto-analysis', icon: 'fas fa-chart-pie' },
+  { name: '個別株分析', href: '/stock-analysis', icon: 'fas fa-chart-bar' }
+];
+
+const languages = [
+  { code: 'ja', name: '日本語', flag: '🇯🇵' },
+  { code: 'en', name: 'English', flag: '🇺🇸' },
+  { code: 'zh', name: '中文', flag: '🇨🇳' },
+  { code: 'ko', name: '한국어', flag: '🇰🇷' }
+];
+---
+
+<header class="header glass-strong">
+  <div class="container">
+    <nav class="nav">
+      <!-- Logo -->
+      <div class="nav-brand">
+        <a href="/" class="brand-link">
+          <i class="fas fa-chart-line brand-icon"></i>
+          <span class="brand-text">金融インサイト</span>
+        </a>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <div class="nav-menu desktop-nav">
+        {navItems.map(item => (
+          <a href={item.href} class="nav-link">
+            <i class={item.icon}></i>
+            <span>{item.name}</span>
+          </a>
+        ))}
+      </div>
+
+      <!-- Language Selector -->
+      <div class="language-selector">
+        <button class="lang-btn" id="langBtn">
+          <i class="fas fa-globe"></i>
+          <span>JA</span>
+          <i class="fas fa-chevron-down"></i>
+        </button>
+        <div class="lang-dropdown" id="langDropdown">
+          {languages.map(lang => (
+            <button class="lang-option" data-lang={lang.code}>
+              <span class="flag">{lang.flag}</span>
+              <span>{lang.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <!-- Mobile Menu Toggle -->
+      <button class="mobile-menu-toggle" id="mobileMenuToggle">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </nav>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-nav" id="mobileNav">
+      {navItems.map(item => (
+        <a href={item.href} class="mobile-nav-link">
+          <i class={item.icon}></i>
+          <span>{item.name}</span>
+        </a>
+      ))}
+    </div>
+  </div>
+</header>
+
+<style>
+  .header {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 1000;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0;
+    height: 70px;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+  }
+
+  .brand-link {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    text-decoration: none;
+    color: var(--text-primary);
+    font-weight: 700;
+    font-size: 1.5rem;
+    transition: all var(--transition-normal);
+  }
+
+  .brand-link:hover {
+    color: var(--accent-primary);
+    transform: scale(1.05);
+  }
+
+  .brand-icon {
+    font-size: 2rem;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .brand-text {
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .desktop-nav {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .nav-link {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    border-radius: var(--border-radius-md);
+    transition: all var(--transition-normal);
+    position: relative;
+  }
+
+  .nav-link:hover {
+    color: var(--text-primary);
+    background: var(--surface-secondary);
+    transform: translateY(-2px);
+  }
+
+  .nav-link i {
+    font-size: 1.1rem;
+  }
+
+  .language-selector {
+    position: relative;
+  }
+
+  .lang-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-md);
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+  }
+
+  .lang-btn:hover {
+    background: var(--surface-tertiary);
+    border-color: var(--accent-primary);
+  }
+
+  .lang-dropdown {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: 0.5rem;
+    background: var(--surface-primary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all var(--transition-normal);
+    min-width: 150px;
+  }
+
+  .lang-dropdown.show {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+  }
+
+  .lang-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    background: none;
+    border: none;
+    color: var(--text-primary);
+    cursor: pointer;
+    transition: all var(--transition-normal);
+    text-align: left;
+  }
+
+  .lang-option:hover {
+    background: var(--surface-secondary);
+  }
+
+  .flag {
+    font-size: 1.2rem;
+  }
+
+  .mobile-menu-toggle {
+    display: none;
+    flex-direction: column;
+    gap: 4px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+  }
+
+  .mobile-menu-toggle span {
+    width: 25px;
+    height: 3px;
+    background: var(--text-primary);
+    border-radius: 2px;
+    transition: all var(--transition-normal);
+  }
+
+  .mobile-nav {
+    display: none;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border-primary);
+  }
+
+  .mobile-nav.show {
+    display: flex;
+  }
+
+  .mobile-nav-link {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem;
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-weight: 500;
+    border-radius: var(--border-radius-md);
+    transition: all var(--transition-normal);
+  }
+
+  .mobile-nav-link:hover {
+    color: var(--text-primary);
+    background: var(--surface-secondary);
+  }
+
+  .mobile-nav-link i {
+    font-size: 1.2rem;
+    width: 20px;
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .desktop-nav {
+      gap: 1rem;
+    }
+    
+    .nav-link span {
+      display: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .desktop-nav {
+      display: none;
+    }
+    
+    .mobile-menu-toggle {
+      display: flex;
+    }
+    
+    .language-selector {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .brand-text {
+      display: none;
+    }
+    
+    .nav {
+      padding: 0.75rem 0;
+      height: 60px;
+    }
+  }
+</style>
+
+<script>
+  // Language selector functionality
+  document.addEventListener('DOMContentLoaded', () => {
+    const langBtn = document.getElementById('langBtn');
+    const langDropdown = document.getElementById('langDropdown');
+    const langOptions = document.querySelectorAll('.lang-option');
+
+    langBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      langDropdown?.classList.toggle('show');
+    });
+
+    langOptions.forEach(option => {
+      option.addEventListener('click', () => {
+        const lang = (option as HTMLElement).dataset.lang;
+        const langName = option.querySelector('span:last-child')?.textContent;
+        const langBtnSpan = langBtn?.querySelector('span');
+        
+        if (langBtnSpan && lang) {
+          langBtnSpan.textContent = lang.toUpperCase();
+        }
+        
+        langDropdown?.classList.remove('show');
+        
+        // Here you would implement language switching logic
+        console.log(`Language changed to: ${lang} (${langName})`);
+      });
+    });
+
+    // Close dropdown when clicking outside
+    document.addEventListener('click', () => {
+      langDropdown?.classList.remove('show');
+    });
+
+    // Mobile menu functionality
+    const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+    const mobileNav = document.getElementById('mobileNav');
+
+    mobileMenuToggle?.addEventListener('click', () => {
+      mobileNav?.classList.toggle('show');
+      mobileMenuToggle.classList.toggle('active');
+    });
+  });
+</script>

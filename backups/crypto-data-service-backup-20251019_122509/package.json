@@ -1,0 +1,40 @@
+{
+  "name": "crypto-data-service",
+  "version": "1.0.0",
+  "description": "独立的数字货币数据抓取服务",
+  "main": "start-data-service.js",
+  "type": "module",
+  "scripts": {
+    "start": "node start-data-service.js",
+    "start:agent": "node start-crypto-data-agent.js",
+    "start:all": "concurrently \"npm run start\" \"npm run start:agent\"",
+    "pm2:start": "pm2 start ecosystem-crypto.config.js",
+    "pm2:stop": "pm2 stop ecosystem-crypto.config.js",
+    "pm2:restart": "pm2 restart ecosystem-crypto.config.js",
+    "pm2:logs": "pm2 logs",
+    "test": "node test-crypto-service.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^5.6.0",
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "helmet": "^7.1.0",
+    "compression": "^1.7.4",
+    "axios": "^1.6.2",
+    "ioredis": "^5.3.2",
+    "winston": "^3.11.0",
+    "dotenv": "^16.3.1"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  },
+  "keywords": [
+    "cryptocurrency",
+    "data-collection",
+    "coingecko",
+    "api",
+    "financial-data"
+  ],
+  "author": "Financial Insight JP Team",
+  "license": "MIT"
+}

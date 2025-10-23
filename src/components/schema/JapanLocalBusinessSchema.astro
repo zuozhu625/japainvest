@@ -1,0 +1,137 @@
+---
+/**
+ * 日本地区本地化Schema组件
+ * 
+ * 专门为日本市场优化的LocalBusiness Schema
+ * 参考：SEO优化终极指南 v3.0
+ * 
+ * 使用方法：
+ * <JapanLocalBusinessSchema />
+ */
+
+const japanLocalBusinessSchema = {
+  "@context": "https://schema.org",
+  "@type": "FinancialService",
+  "name": "金融インサイト",
+  "alternateName": "JapanInvest Financial Insight",
+  "description": "日本市場に特化したAI駆動金融分析プラットフォーム",
+  "url": "https://japainvest.site",
+  "logo": "https://japainvest.site/logo.png",
+  "image": "https://japainvest.site/og-image.jpg",
+  
+  // 日本地区信息
+  "address": {
+    "@type": "PostalAddress",
+    "addressCountry": "JP",
+    "addressRegion": "Japan"
+  },
+  
+  // 服务区域 - 专门针对日本
+  "areaServed": [
+    {
+      "@type": "Country",
+      "name": "Japan",
+      "sameAs": "https://en.wikipedia.org/wiki/Japan"
+    }
+  ],
+  
+  // 服务语言
+  "availableLanguage": [
+    {
+      "@type": "Language",
+      "name": "Japanese",
+      "alternateName": "ja"
+    }
+  ],
+  
+  // 专业领域 - 日本金融市场
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "日本金融分析服务",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "日本株式分析",
+          "description": "東証上場企業の詳細分析"
+        }
+      },
+      {
+        "@type": "Offer", 
+        "itemOffered": {
+          "@type": "Service",
+          "name": "暗号通貨分析",
+          "description": "日本の暗号通貨市場分析"
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service", 
+          "name": "AI投資戦略",
+          "description": "日本市場向けAI投資アドバイス"
+        }
+      }
+    ]
+  },
+  
+  // 知识领域
+  "knowsAbout": [
+    "日本株式市場",
+    "東京証券取引所",
+    "日経225",
+    "TOPIX",
+    "暗号通貨投資",
+    "日本の金融規制",
+    "円建て投資",
+    "日本経済分析"
+  ],
+  
+  // 目标受众
+  "audience": {
+    "@type": "Audience",
+    "name": "日本の投資家",
+    "geographicArea": {
+      "@type": "Country",
+      "name": "Japan"
+    }
+  },
+  
+  // 联系信息
+  "contactPoint": {
+    "@type": "ContactPoint",
+    "contactType": "Customer Service",
+    "availableLanguage": ["Japanese"],
+    "areaServed": "JP",
+    "hoursAvailable": {
+      "@type": "OpeningHoursSpecification",
+      "dayOfWeek": [
+        "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"
+      ],
+      "opens": "00:00",
+      "closes": "23:59"
+    }
+  },
+  
+  // 发布者信息
+  "publisher": {
+    "@type": "Organization",
+    "name": "金融インサイト",
+    "url": "https://japainvest.site",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://japainvest.site/logo.png"
+    }
+  },
+  
+  // 创建时间
+  "foundingDate": "2025",
+  "foundingLocation": {
+    "@type": "Country",
+    "name": "Japan"
+  }
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(japanLocalBusinessSchema)} />

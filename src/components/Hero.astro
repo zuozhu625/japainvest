@@ -1,0 +1,471 @@
+---
+// 日语版 Hero 数据 - AI增强版
+const heroData = {
+  title: "AI駆動の金融インテリジェンス",
+  subtitle: "最先端の機械学習アルゴリズムが24時間365日市場を分析し、投資機会を発見",
+  aiFeatures: [
+    {
+      icon: "fas fa-brain",
+      title: "ディープラーニング分析",
+      description: "AIが数百万のデータポイントを瞬時に解析",
+      gradient: "var(--gradient-primary)"
+    },
+    {
+      icon: "fas fa-robot",
+      title: "自動化インサイト",
+      description: "リアルタイムで市場トレンドを予測",
+      gradient: "var(--gradient-bull)"
+    },
+    {
+      icon: "fas fa-chart-network",
+      title: "マルチマーケット監視",
+      description: "暗号通貨・株式・FX市場を統合分析",
+      gradient: "var(--gradient-gold)"
+    }
+  ],
+  stats: [
+    { value: "120+", label: "監視銘柄", icon: "fa-coins" },
+    { value: "1M+", label: "日次データポイント", icon: "fa-database" },
+    { value: "99.9%", label: "稼働率", icon: "fa-server" },
+    { value: "24/7", label: "AI監視", icon: "fa-eye" }
+  ]
+};
+---
+
+<section class="hero">
+  <!-- 高科技背景动画 -->
+  <div class="hero-background">
+    <div class="neural-network"></div>
+    <div class="data-stream"></div>
+    <div class="grid-lines"></div>
+    <div class="floating-particles"></div>
+    <div class="hero-gradient"></div>
+  </div>
+  
+  <div class="container">
+    <div class="hero-content">
+      <!-- 主要内容区域 -->
+      <div class="hero-main">
+        <!-- AI徽章 -->
+        <div class="hero-badge ai-badge">
+          <div class="badge-pulse"></div>
+          <i class="fas fa-microchip"></i>
+          <span>AI搭載金融分析プラットフォーム</span>
+          <div class="badge-glow"></div>
+        </div>
+        
+        <!-- 主标题 - 打字机效果 -->
+        <h1 class="hero-title">
+          <span class="gradient-text typing-text">{heroData.title}</span>
+          <span class="cursor-blink">|</span>
+        </h1>
+        
+        <!-- 副标题 -->
+        <p class="hero-subtitle fade-in-text">
+          {heroData.subtitle}
+        </p>
+        
+        <!-- 行动按钮 -->
+        <div class="hero-actions">
+          <a href="/crypto-news" class="btn btn-primary pulse-btn">
+            <div class="btn-glow"></div>
+            <i class="fab fa-bitcoin"></i>
+            <span>暗号通貨を探索</span>
+            <div class="btn-particles"></div>
+          </a>
+          <a href="/stock-news" class="btn btn-secondary hologram-btn">
+            <div class="btn-scan"></div>
+            <i class="fas fa-chart-line"></i>
+            <span>株式分析</span>
+          </a>
+        </div>
+        
+        <!-- AI统计数据 - 带滚动数字动画 -->
+        <div class="hero-stats">
+          {heroData.stats.map((stat, index) => (
+            <div class="stat-item cyber-card" style={`animation-delay: ${index * 0.1}s`}>
+              <div class="stat-icon">
+                <i class={`fas ${stat.icon}`}></i>
+                <div class="icon-orbit"></div>
+              </div>
+              <div class="stat-value counter" data-target={stat.value}>{stat.value}</div>
+              <div class="stat-label">{stat.label}</div>
+              <div class="stat-pulse"></div>
+            </div>
+          ))}
+        </div>
+      </div>
+      
+      <!-- AI功能卡片 - 3D悬浮效果 -->
+      <div class="hero-features">
+        {heroData.aiFeatures.map((feature, index) => (
+          <div class="feature-card hologram-card" style={`animation-delay: ${index * 0.15}s`}>
+            <div class="card-border-glow"></div>
+            <div class="card-scan-line"></div>
+            
+            <div class="feature-icon ai-icon" style={`background: ${feature.gradient}`}>
+              <i class={feature.icon}></i>
+              <div class="icon-pulse"></div>
+            </div>
+            
+            <div class="feature-content">
+              <h3 class="feature-title">{feature.title}</h3>
+              <p class="feature-description">{feature.description}</p>
+            </div>
+            
+            <div class="card-corner tl"></div>
+            <div class="card-corner tr"></div>
+            <div class="card-corner bl"></div>
+            <div class="card-corner br"></div>
+            
+            <div class="data-flow"></div>
+          </div>
+        ))}
+        
+        <!-- AI处理指示器 -->
+        <div class="ai-indicator">
+          <div class="indicator-dot"></div>
+          <span>AI分析中</span>
+          <div class="loading-bar">
+            <div class="loading-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  
+  <!-- 浮动代码片段效果 -->
+  <div class="code-snippets">
+    <div class="code-line">{'>'} Analyzing market trends...</div>
+    <div class="code-line">{'>'} Processing neural network...</div>
+    <div class="code-line">{'>'} Generating insights...</div>
+  </div>
+</section>
+
+<style>
+  /* ===== 主容器 ===== */
+  .hero {
+    position: relative;
+    min-height: 85vh;
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    padding: 4rem 0;
+  }
+
+  /* ===== 高科技背景系统 ===== */
+  .hero-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: -1;
+  }
+
+  /* 神经网络动画 */
+  .neural-network {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      radial-gradient(circle at 20% 30%, rgba(31, 111, 235, 0.15) 0%, transparent 25%),
+      radial-gradient(circle at 80% 20%, rgba(137, 87, 229, 0.15) 0%, transparent 25%),
+      radial-gradient(circle at 60% 70%, rgba(35, 134, 54, 0.1) 0%, transparent 25%),
+      radial-gradient(circle at 30% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 25%);
+    animation: neuralPulse 8s ease-in-out infinite;
+  }
+
+  @keyframes neuralPulse {
+    0%, 100% { opacity: 0.6; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+
+  /* 数据流动画 */
+  .data-stream {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      linear-gradient(90deg, transparent 0%, rgba(31, 111, 235, 0.1) 50%, transparent 100%);
+    background-size: 200% 100%;
+    animation: dataFlow 3s linear infinite;
+  }
+
+  @keyframes dataFlow {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
+  /* 网格线 */
+  .grid-lines {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      linear-gradient(rgba(31, 111, 235, 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(31, 111, 235, 0.05) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translate(0, 0); }
+    100% { transform: translate(50px, 50px); }
+  }
+
+  /* 浮动粒子 */
+  .floating-particles {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-image: 
+      radial-gradient(2px 2px at 20% 30%, rgba(31, 111, 235, 0.5), transparent),
+      radial-gradient(2px 2px at 60% 70%, rgba(137, 87, 229, 0.5), transparent),
+      radial-gradient(1px 1px at 50% 50%, rgba(245, 158, 11, 0.5), transparent),
+      radial-gradient(2px 2px at 80% 10%, rgba(35, 134, 54, 0.5), transparent),
+      radial-gradient(1px 1px at 90% 60%, rgba(31, 111, 235, 0.5), transparent);
+    background-size: 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%;
+    animation: particleFloat 15s ease-in-out infinite;
+  }
+
+  @keyframes particleFloat {
+    0%, 100% { transform: translateY(0) translateX(0); opacity: 0.5; }
+    50% { transform: translateY(-30px) translateX(20px); opacity: 1; }
+  }
+
+  .hero-gradient {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: 
+      radial-gradient(ellipse at top, rgba(31, 111, 235, 0.1) 0%, transparent 50%),
+      linear-gradient(135deg, rgba(13, 17, 23, 0.95) 0%, rgba(22, 27, 34, 0.9) 50%, rgba(13, 17, 23, 0.95) 100%);
+  }
+
+  .hero-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem; /* 从4rem减少到3rem */
+    align-items: center;
+    min-height: auto; /* 移除100vh限制 */
+    max-width: 100%;
+    padding: 3rem 0; /* 添加内部间距控制 */
+  }
+
+  .hero-main {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem; /* 从2rem减少到1.5rem */
+    padding-right: 2rem;
+    padding-left: 1cm;
+  }
+
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    background: var(--gradient-primary);
+    border-radius: 50px;
+    color: var(--text-primary);
+    font-weight: 600;
+    font-size: 0.9rem;
+    width: fit-content;
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero-badge i {
+    color: var(--accent-gold);
+  }
+
+  .hero-title {
+    font-size: 3.2rem; /* 从3.5rem稍微减少 */
+    font-weight: 800;
+    line-height: 1.1;
+    margin: 0;
+  }
+
+  .hero-subtitle {
+    font-size: 1.2rem; /* 从1.25rem稍微减少 */
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin: 0;
+    max-width: 500px;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .hero-actions .btn {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+    font-weight: 600;
+  }
+
+  .hero-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1.5rem; /* 从2rem减少到1.5rem */
+    margin-top: 1.5rem; /* 从2rem减少到1.5rem */
+  }
+
+  .stat-item {
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 1.8rem; /* 从2rem稍微减少 */
+    font-weight: 800;
+    background: var(--gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 0.5rem;
+  }
+
+  .stat-label {
+    font-size: 0.9rem;
+    color: var(--text-tertiary);
+    font-weight: 500;
+  }
+
+  .hero-features {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem; /* 从1.5rem减少到1.2rem */
+    padding-left: 2rem;
+  }
+
+  .feature-card {
+    padding: 1.2rem; /* 从1.5rem减少到1.2rem */
+    border-radius: var(--border-radius-xl);
+    transition: all var(--transition-normal);
+    animation: fadeInUp 0.6s ease-out;
+    height: fit-content;
+  }
+
+  .feature-card:hover {
+    transform: translateY(-8px);
+    box-shadow: var(--shadow-xl);
+  }
+
+  .feature-icon {
+    width: 40px; /* 从45px减少到40px */
+    height: 40px;
+    background: var(--gradient-primary);
+    border-radius: var(--border-radius-lg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 0.8rem; /* 从1rem减少到0.8rem */
+  }
+
+  .feature-icon i {
+    font-size: 1.1rem; /* 从1.2rem稍微减少 */
+    color: var(--text-primary);
+  }
+
+  .feature-title {
+    font-size: 1rem; /* 从1.1rem稍微减少 */
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem; /* 从0.5rem减少到0.4rem */
+  }
+
+  .feature-description {
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin: 0;
+    font-size: 0.85rem; /* 从0.9rem稍微减少 */
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1024px) {
+    .hero {
+      min-height: 60vh; /* 响应式下进一步减少高度 */
+    }
+    
+    .hero-content {
+      grid-template-columns: 1fr;
+      gap: 2rem; /* 从3rem减少到2rem */
+      text-align: center;
+      padding: 2rem 0; /* 减少内部间距 */
+    }
+
+    .hero-features {
+      flex-direction: row;
+      flex-wrap: wrap;
+    }
+
+    .feature-card {
+      flex: 1;
+      min-width: 250px;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .hero {
+      min-height: 50vh; /* 移动端进一步减少高度 */
+    }
+    
+    .hero-content {
+      padding: 1.5rem 0; /* 移动端减少间距 */
+    }
+    
+    .hero-title {
+      font-size: 2.2rem; /* 从2.5rem减少 */
+    }
+
+    .hero-subtitle {
+      font-size: 1rem; /* 从1.1rem减少 */
+    }
+
+    .hero-actions {
+      justify-content: center;
+    }
+
+    .hero-stats {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem; /* 从1.5rem减少 */
+    }
+
+    .hero-features {
+      flex-direction: column;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .hero-title {
+      font-size: 1.8rem; /* 从2rem减少 */
+    }
+
+    .hero-actions {
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .hero-actions .btn {
+      width: 100%;
+      max-width: 300px;
+    }
+
+    .hero-stats {
+      grid-template-columns: 1fr;
+      gap: 0.8rem; /* 从1rem减少 */
+    }
+  }
+</style>

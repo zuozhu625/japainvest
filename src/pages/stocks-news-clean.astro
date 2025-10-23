@@ -1,0 +1,411 @@
+---
+// 股票新闻列表页面 - 完全清洁版本
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+
+// 分页参数
+const currentPage = parseInt(Astro.url.searchParams.get('page') || '1');
+const itemsPerPage = 18; // 每页显示18条新闻
+
+// 从后端API获取股票新闻数据
+let stocksNewsData = [];
+let totalCount = 0;
+
+try {
+  const response = await fetch(`http://127.0.0.1:8090/api/v1/articles?category=stock-news&limit=${itemsPerPage}&page=${currentPage}&status=published`, {
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  
+  if (response.ok) {
+    const data = await response.json();
+    if (data.success && data.data) {
+      stocksNewsData = data.data.map(article => ({
+        id: article.id,
+        title: article.title,
+        summary: article.summary,
+        source: article.source,
+        created_at: article.createdAt,
+        view_count: article.viewCount || 0,
+        category: '株式',
+        trend: 'neutral',
+        slug: article.slug,
+        author: article.author?.name || "AI アナリスト",
+        symbol: article.symbol
+      }));
+      totalCount = data.pagination?.total || 0;
+    }
+  }
+} catch (error) {
+  console.error('Failed to fetch stocks news:', error);
+  stocksNewsData = [];
+  totalCount = 0;
+}
+
+// 计算总页数
+const totalPages = Math.ceil(totalCount / itemsPerPage);
+const currentNews = stocksNewsData;
+
+// 分页数字生成
+const generatePaginationNumbers = () => {
+  const pages = [];
+  const maxPages = Math.min(totalPages, 7);
+  
+  for (let i = 0; i < maxPages; i++) {
+    let pageNum;
+    if (totalPages <= 7) {
+      pageNum = i + 1;
+    } else if (currentPage <= 4) {
+      pageNum = i + 1;
+    } else if (currentPage >= totalPages - 3) {
+      pageNum = totalPages - 6 + i;
+    } else {
+      pageNum = currentPage - 3 + i;
+    }
+    pages.push(pageNum);
+  }
+  
+  return pages;
+};
+
+const paginationNumbers = generatePaginationNumbers();
+---
+
+<Layout title="株式ニュース - 最新の株式市場情報 | 金融インサイト">
+  <Navigation />
+  
+  <!-- Page Header -->
+  <section class="page-header">
+    <div class="container">
+      <div class="header-content">
+        <h1 class="header-title">
+          <div class="header-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <span>株式ニュース</span>
+        </h1>
+        <p class="header-description">
+          最新の株式市場情報をお届けします
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- News Grid Section -->
+  <section class="news-section">
+    <div class="container">
+      <!-- 分页信息 -->
+      <div class="pagination-info">
+        <span>ページ {currentPage} / {totalPages} • 全 {totalCount} 件</span>
+      </div>
+
+      <!-- News Grid -->
+      <div class="news-grid">
+        {currentNews.map((news) => (
+          <article class="news-card">
+            <div class="card-content">
+              <div class="card-header">
+                <span class="card-category">{news.category}</span>
+                <span class="card-trend neutral">
+                  <i class="fas fa-minus"></i>
+                </span>
+              </div>
+              
+              <h3 class="card-title">
+                <a href={`/article/${news.slug}`}>
+                  {news.title}
+                </a>
+              </h3>
+              
+              <p class="card-summary">
+                {news.summary}
+              </p>
+              
+              <div class="card-meta">
+                <div class="meta-item">
+                  <i class="fas fa-user"></i>
+                  <span>{news.author}</span>
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-eye"></i>
+                  <span>{news.view_count}</span>
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-clock"></i>
+                  <span>{new Date(news.created_at).toLocaleDateString('ja-JP')}</span>
+                </div>
+              </div>
+            </div>
+            
+            <div class="card-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <!-- 分页控件 -->
+      {totalPages > 1 && (
+        <div class="pagination-controls">
+          {currentPage > 1 && (
+            <a href={`/stocks-news?page=${currentPage - 1}`} class="pagination-btn">
+              <i class="fas fa-chevron-left"></i>
+            </a>
+          )}
+          
+          {paginationNumbers.map((pageNum) => (
+            <a 
+              href={`/stocks-news?page=${pageNum}`} 
+              class={`pagination-number ${pageNum === currentPage ? 'active' : ''}`}
+            >
+              {pageNum}
+            </a>
+          ))}
+          
+          {currentPage < totalPages && (
+            <a href={`/stocks-news?page=${currentPage + 1}`} class="pagination-btn">
+              <i class="fas fa-chevron-right"></i>
+            </a>
+          )}
+        </div>
+      )}
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .page-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 3rem 0 2rem;
+    margin-bottom: 2rem;
+  }
+
+  .header-content {
+    text-align: center;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin-bottom: 1rem;
+  }
+
+  .header-icon {
+    width: 60px;
+    height: 60px;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+  }
+
+  .header-description {
+    font-size: 1.125rem;
+    opacity: 0.9;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .news-section {
+    padding: 2rem 0 4rem;
+  }
+
+  .pagination-info {
+    text-align: center;
+    margin-bottom: 2rem;
+    font-size: 0.875rem;
+    color: #6b7280;
+  }
+
+  .news-grid {
+    display: grid;
+    gap: 2rem;
+    margin-bottom: 3rem;
+  }
+
+  @media (min-width: 1400px) {
+    .news-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1200px) and (max-width: 1399px) {
+    .news-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .news-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .news-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .news-card {
+    background: white;
+    border-radius: 16px;
+    padding: 2rem;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    border: 1px solid #f1f5f9;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .news-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 1rem;
+  }
+
+  .card-category {
+    background: #e0f2fe;
+    color: #0277bd;
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+  }
+
+  .card-trend {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.75rem;
+  }
+
+  .card-trend.neutral {
+    background: #f3f4f6;
+    color: #6b7280;
+  }
+
+  .card-title {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 1rem;
+  }
+
+  .card-title a {
+    color: #1f2937;
+    text-decoration: none;
+    transition: color 0.2s ease;
+  }
+
+  .card-title a:hover {
+    color: #3b82f6;
+  }
+
+  .card-summary {
+    color: #6b7280;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: #9ca3af;
+  }
+
+  .meta-item i {
+    width: 14px;
+  }
+
+  .card-arrow {
+    position: absolute;
+    bottom: 2rem;
+    right: 2rem;
+    width: 40px;
+    height: 40px;
+    background: #f8fafc;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64748b;
+    transition: all 0.3s ease;
+    opacity: 0;
+  }
+
+  .news-card:hover .card-arrow {
+    opacity: 1;
+    background: #3b82f6;
+    color: white;
+  }
+
+  .pagination-controls {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 3rem;
+  }
+
+  .pagination-btn,
+  .pagination-number {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s ease;
+    border: 2px solid #e5e7eb;
+    background: white;
+    color: #6b7280;
+  }
+
+  .pagination-btn:hover,
+  .pagination-number:hover {
+    border-color: #3b82f6;
+    color: #3b82f6;
+    transform: translateY(-2px);
+  }
+
+  .pagination-number.active {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    border-color: transparent;
+    color: white;
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(59, 130, 246, 0.4);
+  }
+</style>

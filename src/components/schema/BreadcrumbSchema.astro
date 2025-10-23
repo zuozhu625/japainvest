@@ -1,0 +1,48 @@
+---
+/**
+ * Breadcrumb Schema组件
+ * 
+ * 用于面包屑导航的结构化数据
+ * 参考：SEO优化终极指南 v3.0
+ * 
+ * ⚠️ 关键：item必须使用绝对URL和对象结构
+ * 
+ * 使用方法：
+ * <BreadcrumbSchema 
+ *   items={[
+ *     { name: 'ホーム', url: '/' },
+ *     { name: 'ニュース', url: '/crypto-news' },
+ *     { name: '記事タイトル', url: '/crypto-news/123' }
+ *   ]}
+ * />
+ */
+
+export interface BreadcrumbItem {
+  name: string;
+  url: string;
+}
+
+export interface Props {
+  items: BreadcrumbItem[];
+}
+
+const { items } = Astro.props;
+const baseUrl = 'https://japainvest.site';
+
+const breadcrumbSchema = {
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": items.map((item, index) => ({
+    "@type": "ListItem",
+    "position": index + 1,
+    "name": item.name,
+    "item": {
+      "@type": "Thing",
+      "@id": item.url.startsWith('http') ? item.url : `${baseUrl}${item.url}`
+    }
+  }))
+};
+---
+
+<script type="application/ld+json" set:html={JSON.stringify(breadcrumbSchema)} />
+

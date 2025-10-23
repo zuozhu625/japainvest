@@ -1,0 +1,930 @@
+---
+export const prerender = false;
+
+export interface Props {
+  articleId: string;
+  category: string;
+  apiEndpoint?: string;
+}
+
+const { articleId, category, apiEndpoint } = Astro.props;
+
+// 根据类别确定API端点
+const getApiEndpoint = (category) => {
+  const endpoints = {
+    'crypto-news': '/api/v1/articles',
+    'stock-news': '/api/v1/articles', 
+    'stocks-news': '/api/v1/articles',
+    'crypto-analysis': '/api/v1/crypto-individual', // 使用新的数字货币个股分析API
+    'stock-analysis': '/api/v1/stock-individual', // 使用新的个股分析API
+    'crypto-individual': '/api/v1/crypto-individual', // 数字货币个股分析
+    'stock-individual': '/api/v1/stock-individual', // 股票个股分析
+    'crypto-expert-insight': '/api/v1/articles',
+    'stock-expert-insight': '/api/v1/stock-expert'
+  };
+  return endpoints[category] || '/api/v1/articles';
+};
+
+const endpoint = apiEndpoint || getApiEndpoint(category);
+
+// 获取文章详情
+let article = null;
+let relatedArticles = [];
+
+try {
+  // 获取文章详情
+  const articleResponse = await fetch(`http://127.0.0.1:8090${endpoint}/${articleId}`, {
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  
+  if (articleResponse.ok) {
+    const articleData = await articleResponse.json();
+    if (articleData.success && articleData.data) {
+      article = articleData.data;
+    }
+  }
+
+  // 获取相关文章
+  if (article) {
+    let relatedUrl;
+    if (endpoint === '/api/v1/stock-expert') {
+      // 对于股票专家分析，获取其他分析（排除当前文章）
+      relatedUrl = `http://127.0.0.1:8090${endpoint}?limit=4`;
+    } else if (endpoint === '/api/v1/crypto-individual' || endpoint === '/api/v1/stock-individual') {
+      // 对于个股分析，获取其他分析
+      relatedUrl = `http://127.0.0.1:8090${endpoint}?limit=4`;
+    } else {
+      // 对于传统文章，使用原有逻辑
+      relatedUrl = `http://127.0.0.1:8090${endpoint}?category=${article.category}&limit=4&exclude=${articleId}`;
+    }
+    
+    const relatedResponse = await fetch(relatedUrl, {
+      headers: {
+        'Accept': 'application/json',
+        'Content-Type': 'application/json'
+      }
+    });
+    
+    if (relatedResponse.ok) {
+      const relatedData = await relatedResponse.json();
+      if (relatedData.success && relatedData.data) {
+        // 排除当前文章
+        relatedArticles = relatedData.data.filter(item => item.id !== articleId);
+      }
+    }
+  }
+} catch (error) {
+  console.error('Failed to fetch article details:', error);
+}
+
+// 如果没有找到文章，显示错误信息
+const articleNotFound = !article;
+
+// 格式化日期
+function formatDate(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleDateString('ja-JP', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    timeZone: 'Asia/Tokyo'
+  });
+}
+
+// 格式化时间
+function formatTime(dateString) {
+  const date = new Date(dateString);
+  return date.toLocaleTimeString('ja-JP', {
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZone: 'Asia/Tokyo'
+  });
+}
+
+// 获取类别图标
+function getCategoryIcon(category) {
+  const icons = {
+    'crypto-news': 'fab fa-bitcoin',
+    'stock-news': 'fas fa-chart-line',
+    'stocks-news': 'fas fa-chart-line',
+    'crypto-analysis': 'fas fa-chart-area',
+    'stock-analysis': 'fas fa-analytics',
+    'crypto-individual': 'fab fa-bitcoin',
+    'stock-individual': 'fas fa-chart-line',
+    'crypto-expert-insight': 'fas fa-lightbulb',
+    'stock-expert-insight': 'fas fa-brain'
+  };
+  return icons[category] || 'fas fa-newspaper';
+}
+
+// 获取类别颜色主题
+function getCategoryTheme(category) {
+  const themes = {
+    'crypto-news': 'crypto',
+    'stock-news': 'stock',
+    'stocks-news': 'stock',
+    'crypto-analysis': 'crypto',
+    'stock-analysis': 'stock',
+    'crypto-individual': 'crypto',
+    'stock-individual': 'stock',
+    'crypto-expert-insight': 'crypto',
+    'stock-expert-insight': 'stock'
+  };
+  return themes[category] || 'default';
+}
+
+const categoryIcon = getCategoryIcon(category);
+const categoryTheme = getCategoryTheme(category);
+
+---
+
+<div class={`article-detail-page theme-${categoryTheme}`}>
+  {articleNotFound ? (
+    <!-- 文章未找到 -->
+    <div class="article-not-found">
+      <div class="container">
+        <div class="not-found-content">
+          <h1>記事が見つかりません</h1>
+          <p>お探しの記事は存在しないか、削除された可能性があります。</p>
+          <a href={`/${category}`} class="btn btn-primary">
+            <i class={categoryIcon}></i>
+            一覧に戻る
+          </a>
+        </div>
+      </div>
+    </div>
+  ) : (
+    <>
+      <!-- 文章头部 -->
+      <header class="article-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="breadcrumb">
+        <a href="/" class="breadcrumb-link">
+          <i class="fas fa-home"></i>
+          <span>ホーム</span>
+        </a>
+        <i class="fas fa-chevron-right breadcrumb-separator"></i>
+        <a href={`/${category === 'stock-individual' ? 'stock-analysis' : category === 'crypto-individual' ? 'crypto-analysis' : category}`} class="breadcrumb-link">
+          <i class={categoryIcon}></i>
+          <span>{article?.symbol ? `${article.symbol} - ${article.market || 'JP'}市場` : '個別株分析'}</span>
+        </a>
+        <i class="fas fa-chevron-right breadcrumb-separator"></i>
+        <span class="breadcrumb-current">{article.title}</span>
+      </div>
+
+      <div class="article-meta">
+        <div class="meta-left">
+          <a href={`/${category === 'stock-individual' ? 'stock-analysis' : category === 'crypto-individual' ? 'crypto-analysis' : category}`} class="category-badge category-badge-link">
+            <i class="fas fa-arrow-left"></i>
+            <span>{category === 'stock-analysis' || category === 'stock-individual' ? '個別株分析一覧に戻る' : category === 'crypto-analysis' || category === 'crypto-individual' ? '暗号通貨分析一覧に戻る' : category === 'stock-expert-insight' ? '株式専門家解読一覧に戻る' : category === 'crypto-expert-insight' ? '暗号通貨専門家解読一覧に戻る' : category === 'stock-news' || category === 'stocks-news' ? '株式ニュース一覧に戻る' : category === 'crypto-news' ? '暗号通貨ニュース一覧に戻る' : '一覧に戻る'}</span>
+          </a>
+          <div class="publish-date">
+            <i class="fas fa-calendar-alt"></i>
+            <span>{formatDate(article.createdAt)}</span>
+            <span class="time">{formatTime(article.createdAt)}</span>
+          </div>
+        </div>
+        <div class="meta-right">
+          <div class="view-count">
+            <i class="fas fa-eye"></i>
+            <span>{(article.viewCount || 0).toLocaleString()} 回閲覧</span>
+          </div>
+          {article.author && (
+            <div class="author">
+              <i class="fas fa-user"></i>
+              <span>{article.author.name || 'AI アナリスト'}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <h1 class="article-title">{article.title}</h1>
+      
+      {article.summary && (
+        <div class="article-summary">
+          <p>{article.summary}</p>
+        </div>
+      )}
+    </div>
+  </header>
+
+  <!-- 文章内容 -->
+  <main class="article-main">
+    <div class="article-content">
+      <div class="content-body">
+        {(() => {
+          // 检查是否是JSON格式的内容
+          let content = article.content;
+          try {
+            const jsonData = JSON.parse(content);
+            // 如果是JSON，转换为传统新闻文章格式
+            const elements = [];
+            Object.entries(jsonData).forEach(([sectionKey, sectionValue], sectionIndex) => {
+              // 添加主标题
+              elements.push(<h2 key={`section-${sectionIndex}`}>{sectionKey}</h2>);
+              
+              if (typeof sectionValue === 'object' && sectionValue !== null) {
+                Object.entries(sectionValue).forEach(([key, value], itemIndex) => {
+                  // 添加子标题
+                  elements.push(<h3 key={`item-${sectionIndex}-${itemIndex}`}>{key}</h3>);
+                  // 添加内容段落
+                  elements.push(<p key={`content-${sectionIndex}-${itemIndex}`}>{value}</p>);
+                });
+              } else {
+                // 如果是简单值，直接添加段落
+                elements.push(<p key={`simple-${sectionIndex}`}>{sectionValue}</p>);
+              }
+            });
+            return elements;
+          } catch (e) {
+            // 如果不是JSON，按原来的Markdown方式处理
+            return content.split('\n').map((line, index) => {
+              const trimmedLine = line.trim();
+              if (!trimmedLine) {
+                return null;
+              }
+              
+              if (trimmedLine.startsWith('# ')) {
+                return <h1 key={index}>{trimmedLine.replace('# ', '')}</h1>
+              } else if (trimmedLine.startsWith('## ')) {
+                return <h2 key={index}>{trimmedLine.replace('## ', '')}</h2>
+              } else if (trimmedLine.startsWith('### ')) {
+                return <h3 key={index}>{trimmedLine.replace('### ', '')}</h3>
+              } else if (trimmedLine.startsWith('#### ')) {
+                return <h4 key={index}>{trimmedLine.replace('#### ', '')}</h4>
+              } else if (trimmedLine.startsWith('- ')) {
+                const processedContent = trimmedLine
+                  .replace('- ', '')
+                  .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                  .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                  .replace(/`(.*?)`/g, '<code>$1</code>');
+                return <li key={index} set:html={processedContent}></li>
+              } else if (!trimmedLine.startsWith('#') && !trimmedLine.startsWith('-')) {
+                const processedContent = trimmedLine
+                  .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                  .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                  .replace(/`(.*?)`/g, '<code>$1</code>');
+                return <p key={index} set:html={processedContent}></p>
+              }
+              
+              return null;
+            }).filter(Boolean);
+          }
+        })()}
+      </div>
+      
+      {article.tags && article.tags.length > 0 && (
+        <div class="article-tags">
+          <h3>関連タグ</h3>
+          <div class="tags-list">
+            {article.tags.map(tag => (
+              <span class="tag">{tag}</span>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- 侧边栏 -->
+    <aside class="article-sidebar">
+      <!-- 文章信息卡片 -->
+      <div class="info-card">
+        <h3>記事情報</h3>
+        <div class="info-list">
+          <div class="info-item">
+            <span class="info-label">カテゴリ</span>
+            <span class="info-value">{article.category}</span>
+          </div>
+          {article.subcategory && (
+            <div class="info-item">
+              <span class="info-label">サブカテゴリ</span>
+              <span class="info-value">{article.subcategory}</span>
+            </div>
+          )}
+          <div class="info-item">
+            <span class="info-label">公開日</span>
+            <span class="info-value">{formatDate(article.createdAt)}</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">更新日</span>
+            <span class="info-value">{formatDate(article.updatedAt || article.createdAt)}</span>
+          </div>
+          {article.symbol && (
+            <div class="info-item">
+              <span class="info-label">銘柄</span>
+              <span class="info-value">{article.symbol}</span>
+            </div>
+          )}
+        </div>
+      </div>
+
+      <!-- 相关文章 -->
+      {relatedArticles.length > 0 && (
+        <div class="related-articles">
+          <h3>関連記事</h3>
+          <div class="related-list">
+            {relatedArticles.map(related => (
+              <a href={`/${category}/${related.id}`} class="related-item">
+                <div class="related-content">
+                  <h4 class="related-title">{related.title}</h4>
+                  <p class="related-summary">{related.summary}</p>
+                  <div class="related-meta">
+                    <span class="related-date">{formatDate(related.createdAt)}</span>
+                  </div>
+                </div>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </aside>
+  </main>
+
+  <!-- 导航按钮 -->
+  <div class="article-navigation">
+    <a href={`/${category}`} class="nav-button back-button">
+      <i class="fas fa-arrow-left"></i>
+      <span>一覧に戻る</span>
+    </a>
+    <button class="nav-button share-button" onclick="shareArticle()">
+      <i class="fas fa-share-alt"></i>
+      <span>シェア</span>
+    </button>
+  </div>
+  </>
+  )}
+</div>
+
+<style>
+  .article-detail-page {
+    min-height: 100vh;
+    background: var(--bg-primary);
+    color: var(--text-primary);
+  }
+
+  /* 文章头部 */
+  .article-header {
+    position: relative;
+    padding: 2rem 0 4rem 0;
+    background: linear-gradient(145deg, #0d1117, #010409);
+    overflow: hidden;
+  }
+
+  .header-background {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(13, 17, 23, 0.95), rgba(1, 4, 9, 0.98));
+    opacity: 1;
+  }
+
+  .theme-crypto .header-background {
+    background: linear-gradient(135deg, rgba(13, 17, 23, 0.98), rgba(1, 4, 9, 1));
+  }
+
+  .theme-stock .header-background {
+    background: linear-gradient(135deg, rgba(13, 17, 23, 0.98), rgba(1, 4, 9, 1));
+  }
+
+  .header-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 2rem;
+    position: relative;
+    z-index: 2;
+  }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 2rem;
+    font-size: 0.9rem;
+  }
+
+  .breadcrumb-link {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    color: var(--text-secondary);
+    text-decoration: none;
+    transition: color var(--transition-normal);
+  }
+
+  .breadcrumb-link:hover {
+    color: var(--accent-primary);
+  }
+
+  .breadcrumb-separator {
+    color: var(--text-tertiary);
+    font-size: 0.8rem;
+  }
+
+  .breadcrumb-current {
+    color: var(--text-tertiary);
+    font-weight: 500;
+    max-width: 300px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .article-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 2rem;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .meta-left,
+  .meta-right {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+  }
+
+  .category-badge {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-md);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .category-badge-link {
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: all var(--transition-normal);
+    cursor: pointer;
+  }
+
+  .category-badge-link:hover {
+    background: var(--surface-tertiary);
+    border-color: var(--accent-primary);
+    transform: translateX(-2px);
+  }
+
+  .category-badge-link i {
+    transition: transform var(--transition-normal);
+  }
+
+  .category-badge-link:hover i {
+    transform: translateX(-3px);
+  }
+
+  .theme-crypto .category-badge {
+    background: rgba(13, 17, 23, 0.9);
+    border-color: rgba(33, 38, 45, 0.8);
+    color: #f0f6fc;
+  }
+
+  .theme-stock .category-badge {
+    background: rgba(13, 17, 23, 0.9);
+    border-color: rgba(33, 38, 45, 0.8);
+    color: #f0f6fc;
+  }
+
+  .theme-crypto .category-badge-link:hover {
+    border-color: var(--accent-bull);
+    box-shadow: 0 0 20px rgba(16, 185, 129, 0.2);
+  }
+
+  .theme-stock .category-badge-link:hover {
+    border-color: var(--accent-primary);
+    box-shadow: 0 0 20px rgba(31, 111, 235, 0.2);
+  }
+
+  .publish-date,
+  .view-count,
+  .author {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+  }
+
+  .time {
+    opacity: 0.8;
+  }
+
+  .article-title {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1.5rem;
+    background: linear-gradient(135deg, var(--text-primary), var(--text-secondary));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .article-summary {
+    font-size: 1.2rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    padding: 1.5rem;
+    background: var(--surface-secondary);
+    border-left: 4px solid var(--accent-primary);
+    border-radius: var(--border-radius-md);
+  }
+
+  .theme-crypto .article-summary {
+    border-left-color: var(--accent-bull);
+  }
+
+  /* 文章主体 */
+  .article-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 4rem 2rem;
+    display: grid;
+    grid-template-columns: 1fr 300px;
+    gap: 4rem;
+  }
+
+  .article-content {
+    min-width: 0;
+  }
+
+  .content-body {
+    font-size: 1.1rem;
+    line-height: 1.8;
+    color: var(--text-primary);
+  }
+
+  .content-body h2,
+  .content-body h3,
+  .content-body h4 {
+    margin: 3rem 0 1.5rem 0;
+    color: var(--text-primary);
+    font-weight: 700;
+  }
+
+  .content-body h2 {
+    font-size: 1.8rem;
+    border-bottom: 2px solid var(--border-primary);
+    padding-bottom: 0.8rem;
+    margin-top: 4rem;
+  }
+
+  .content-body h3 {
+    font-size: 1.5rem;
+    margin-top: 3rem;
+  }
+
+  .content-body h4 {
+    font-size: 1.3rem;
+    margin-top: 2.5rem;
+  }
+
+  .content-body p {
+    margin-bottom: 2.5rem;
+    text-align: justify;
+    text-justify: inter-ideograph;
+    padding: 0.8rem 0;
+    border-left: 3px solid transparent;
+    transition: all 0.2s ease;
+  }
+
+  .content-body p:hover {
+    border-left-color: rgba(139, 148, 158, 0.3);
+    padding-left: 1rem;
+  }
+
+  .content-body p:last-child {
+    margin-bottom: 1rem;
+  }
+
+  /* 确保段落间有足够的空间 */
+  .content-body > * + * {
+    margin-top: 2rem;
+  }
+
+  .content-body > h2 + *,
+  .content-body > h3 + *,
+  .content-body > h4 + * {
+    margin-top: 1.5rem;
+  }
+
+  .content-body ul,
+  .content-body ol {
+    margin: 2rem 0;
+    padding-left: 2rem;
+  }
+
+  .content-body li {
+    margin-bottom: 0.8rem;
+    line-height: 1.7;
+  }
+
+  .content-body li:last-child {
+    margin-bottom: 0;
+  }
+
+  .content-body blockquote {
+    margin: 3rem 0;
+    padding: 2rem;
+    background: var(--surface-secondary);
+    border-left: 4px solid var(--border-primary);
+    border-radius: var(--border-radius-md);
+    font-style: italic;
+    line-height: 1.8;
+  }
+
+  .content-body code {
+    background: var(--surface-tertiary);
+    padding: 0.2rem 0.4rem;
+    border-radius: var(--border-radius-sm);
+    font-family: 'Courier New', monospace;
+  }
+
+  .content-body pre {
+    background: var(--surface-tertiary);
+    padding: 1.5rem;
+    border-radius: var(--border-radius-md);
+    overflow-x: auto;
+    margin: 2.5rem 0;
+  }
+
+  /* 优化段落首行缩进和间距 */
+  .content-body p + p {
+    margin-top: 2.5rem;
+  }
+
+  /* 为长段落添加更好的视觉分离 */
+  .content-body p {
+    position: relative;
+  }
+
+  /* 移除了分析部分的卡片样式，使用传统新闻文章格式 */
+
+  /* 改善表格样式 */
+  .content-body table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 2.5rem 0;
+    background: var(--surface-secondary);
+    border-radius: var(--border-radius-md);
+    overflow: hidden;
+  }
+
+  .content-body th,
+  .content-body td {
+    padding: 1rem;
+    text-align: left;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .content-body th {
+    background: var(--surface-tertiary);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .content-body tr:last-child td {
+    border-bottom: none;
+  }
+
+  .article-tags {
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--border-primary);
+  }
+
+  .article-tags h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    color: var(--text-primary);
+  }
+
+  .tags-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .tag {
+    padding: 0.5rem 1rem;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-md);
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    transition: all var(--transition-normal);
+  }
+
+  .tag:hover {
+    background: var(--surface-tertiary);
+    color: var(--text-primary);
+  }
+
+  /* 侧边栏 */
+  .article-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .info-card,
+  .related-articles {
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-lg);
+    padding: 1.5rem;
+  }
+
+  .info-card h3,
+  .related-articles h3 {
+    margin-bottom: 1rem;
+    font-size: 1.2rem;
+    color: var(--text-primary);
+  }
+
+  .info-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .info-item:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    font-weight: 600;
+    color: var(--text-secondary);
+  }
+
+  .info-value {
+    color: var(--text-primary);
+    text-align: right;
+  }
+
+  .related-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .related-item {
+    display: block;
+    padding: 1rem;
+    background: var(--surface-tertiary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-md);
+    text-decoration: none;
+    transition: all var(--transition-normal);
+  }
+
+  .related-item:hover {
+    background: var(--surface-primary);
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+  }
+
+  .related-title {
+    font-size: 1rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin-bottom: 0.5rem;
+    line-height: 1.4;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .related-summary {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    margin-bottom: 0.5rem;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .related-date {
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+  }
+
+  /* 导航按钮 */
+  .article-navigation {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .nav-button {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 2rem;
+    background: var(--surface-secondary);
+    border: 1px solid var(--border-primary);
+    border-radius: var(--border-radius-lg);
+    color: var(--text-primary);
+    text-decoration: none;
+    font-weight: 600;
+    transition: all var(--transition-normal);
+    cursor: pointer;
+  }
+
+  .nav-button:hover {
+    background: var(--surface-tertiary);
+    border-color: var(--accent-primary);
+    transform: translateY(-2px);
+  }
+
+  /* 响应式设计 */
+  @media (max-width: 1024px) {
+    .article-main {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .article-sidebar {
+      order: -1;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .article-title {
+      font-size: 2rem;
+    }
+
+    .article-meta {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .meta-left,
+    .meta-right {
+      flex-wrap: wrap;
+    }
+
+    .article-main {
+      padding: 2rem 1rem;
+    }
+
+    .header-content {
+      padding: 0 1rem;
+    }
+
+    .breadcrumb-current {
+      max-width: 200px;
+    }
+
+    .article-navigation {
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .nav-button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+</style>
+
+<script>
+  function shareArticle() {
+    if (navigator.share) {
+      navigator.share({
+        title: document.title,
+        url: window.location.href
+      });
+    } else {
+      // 复制链接到剪贴板
+      navigator.clipboard.writeText(window.location.href).then(() => {
+        alert('リンクをクリップボードにコピーしました');
+      });
+    }
+  }
+</script>

@@ -1,0 +1,707 @@
+---
+// 数字货币市场专家解读页面 - SSR服务端渲染
+import Layout from '../layouts/Layout.astro';
+import Navigation from '../components/Navigation.astro';
+
+// 从后端API获取数字货币专家解读数据
+let cryptoExpertInsights = [];
+
+try {
+  // 获取查询参数
+  const url = new URL(Astro.request.url);
+  const currentPage = parseInt(url.searchParams.get('page') || '1');
+  const limit = 12;
+
+  // 获取数字货币专家解读文章 - 使用正确的API端点
+  const response = await fetch(`http://127.0.0.1:8090/api/v1/articles?category=crypto-expert-insight&limit=${limit}&page=${currentPage}&status=published`, {
+    headers: {
+      'Accept': 'application/json',
+      'Content-Type': 'application/json'
+    }
+  });
+  
+  if (response.ok) {
+    const data = await response.json();
+    if (data.success && data.data) {
+      cryptoExpertInsights = data.data.map(article => ({
+        id: article.id,
+        title: article.title,
+        summary: article.summary,
+        created_at: article.publishedAt || article.createdAt,
+        view_count: article.viewCount || 0,
+        category: article.subcategory || "専門解読",
+        trend: getTrendFromContent(article.title, article.summary),
+        slug: article.slug,
+        author: article.author?.name || "暗号通貨専門家",
+        tags: article.tags?.map(tag => tag.name) || []
+      }));
+    }
+  }
+} catch (error) {
+  console.error('获取数字货币专家解读失败:', error);
+}
+
+// 如果API没有数据，使用模拟数据
+if (cryptoExpertInsights.length === 0) {
+  cryptoExpertInsights = [
+    {
+      id: 1,
+      title: "ビットコイン半減期後の市場動向分析",
+      summary: "2024年のビットコイン半減期を受けて、暗号通貨市場の長期的な影響と投資戦略について専門家が詳しく解説します。",
+      created_at: "2025-01-20T10:30:00Z",
+      view_count: 4250,
+      category: "市場分析",
+      trend: "up",
+      author: "田中暗号通貨アナリスト",
+      tags: ["ビットコイン", "半減期", "市場分析", "投資戦略"]
+    },
+    {
+      id: 2,
+      title: "DeFiプロトコルの安全性評価手法",
+      summary: "分散型金融プロトコルのセキュリティリスクを評価するための専門的な手法と、安全な投資のためのガイドラインを解説。",
+      created_at: "2025-01-20T08:45:00Z",
+      view_count: 3150,
+      category: "DeFi",
+      trend: "up",
+      author: "山田DeFi専門家",
+      tags: ["DeFi", "セキュリティ", "リスク評価", "プロトコル"]
+    },
+    {
+      id: 3,
+      title: "NFT投資の現状と将来展望",
+      summary: "NFT市場の最新動向、価値評価の基準、将来的な成長可能性について、業界専門家が包括的に分析します。",
+      created_at: "2025-01-20T06:30:00Z",
+      view_count: 2650,
+      category: "NFT",
+      trend: "neutral",
+      author: "高橋NFTアナリスト",
+      tags: ["NFT", "デジタルアート", "投資", "市場分析"]
+    },
+    {
+      id: 4,
+      title: "暗号通貨の税務処理完全ガイド",
+      summary: "暗号通貨取引における税務申告の実務、計算方法、節税対策など、税務専門家による実践的なアドバイス。",
+      created_at: "2025-01-20T05:45:00Z",
+      view_count: 2420,
+      category: "税務",
+      trend: "up",
+      author: "伊藤税理士",
+      tags: ["税務", "暗号通貨", "申告", "節税"]
+    },
+    {
+      id: 5,
+      title: "ステーキング報酬最適化戦略",
+      summary: "各種暗号通貨のステーキング報酬を最大化するための戦略と、リスク管理について詳しく解説します。",
+      created_at: "2025-01-20T03:15:00Z",
+      view_count: 2950,
+      category: "ステーキング",
+      trend: "up",
+      author: "佐藤ステーキング専門家",
+      tags: ["ステーキング", "報酬", "最適化", "リスク管理"]
+    },
+    {
+      id: 6,
+      title: "暗号通貨ウォレットセキュリティ",
+      summary: "セキュリティ、利便性、機能性を考慮した暗号通貨ウォレットの選択基準と安全な使用方法を解説。",
+      created_at: "2025-01-20T02:00:00Z",
+      view_count: 3100,
+      category: "セキュリティ",
+      trend: "neutral",
+      author: "鈴木セキュリティ専門家",
+      tags: ["ウォレット", "セキュリティ", "暗号通貨", "保管方法"]
+    },
+    {
+      id: 7,
+      title: "アルトコイン投資戦略の基本",
+      summary: "ビットコイン以外の暗号通貨への投資戦略、銘柄選択の基準、ポートフォリオ構築について解説。",
+      created_at: "2025-01-19T23:30:00Z",
+      view_count: 2780,
+      category: "投資戦略",
+      trend: "up",
+      author: "中村アルトコイン専門家",
+      tags: ["アルトコイン", "投資戦略", "ポートフォリオ", "銘柄選択"]
+    },
+    {
+      id: 8,
+      title: "暗号通貨市場のテクニカル分析",
+      summary: "暗号通貨特有のチャートパターン、指標の読み方、エントリーポイントの見つけ方を詳しく解説。",
+      created_at: "2025-01-19T22:15:00Z",
+      view_count: 3350,
+      category: "テクニカル分析",
+      trend: "up",
+      author: "渡辺テクニカルアナリスト",
+      tags: ["テクニカル分析", "チャート", "暗号通貨", "投資手法"]
+    },
+    {
+      id: 9,
+      title: "Web3.0時代の投資機会",
+      summary: "Web3.0関連プロジェクトの投資機会、評価基準、将来性について専門家が詳しく分析します。",
+      created_at: "2025-01-19T21:00:00Z",
+      view_count: 2580,
+      category: "Web3.0",
+      trend: "up",
+      author: "加藤Web3専門家",
+      tags: ["Web3.0", "投資機会", "ブロックチェーン", "将来性"]
+    },
+    {
+      id: 10,
+      title: "暗号通貨の法規制動向分析",
+      summary: "各国の暗号通貨規制動向、法的リスク、コンプライアンス対応について法律専門家が解説。",
+      created_at: "2025-01-19T20:30:00Z",
+      view_count: 2180,
+      category: "法規制",
+      trend: "neutral",
+      author: "松本法律専門家",
+      tags: ["法規制", "コンプライアンス", "暗号通貨", "法的リスク"]
+    },
+    {
+      id: 11,
+      title: "機関投資家の暗号通貨参入動向",
+      summary: "機関投資家による暗号通貨市場への参入が市場に与える影響と、個人投資家への示唆を分析。",
+      created_at: "2025-01-19T19:45:00Z",
+      view_count: 3020,
+      category: "機関投資",
+      trend: "up",
+      author: "小林機関投資専門家",
+      tags: ["機関投資家", "市場影響", "暗号通貨", "投資動向"]
+    },
+    {
+      id: 12,
+      title: "暗号通貨マイニング投資ガイド",
+      summary: "暗号通貨マイニングへの投資機会、収益性の計算方法、リスク要因について詳しく解説。",
+      created_at: "2025-01-19T18:30:00Z",
+      view_count: 2450,
+      category: "マイニング",
+      trend: "neutral",
+      author: "森マイニング専門家",
+      tags: ["マイニング", "投資", "収益性", "暗号通貨"]
+    }
+  ];
+}
+
+// 趋势判断函数
+function getTrendFromContent(title, summary) {
+  const upKeywords = ['上昇', '高騰', '急伸', '好調', '強気', '上向き', '成長', '拡大'];
+  const downKeywords = ['下落', '急落', '低迷', '弱気', '下向き', '減少', '縮小'];
+  
+  const content = (title + ' ' + summary).toLowerCase();
+  
+  if (upKeywords.some(keyword => content.includes(keyword))) {
+    return 'up';
+  } else if (downKeywords.some(keyword => content.includes(keyword))) {
+    return 'down';
+  }
+  return 'neutral';
+}
+
+// SEO元数据
+const pageTitle = `暗号通貨専門家解読 - 暗号通貨投資の専門知識 | 金融インサイト`;
+const pageDescription = `暗号通貨投資の専門家による深い洞察と分析。ビットコイン、DeFi、NFT、Web3.0など、デジタル資産投資に役立つ専門知識をお届けします。`;
+const pageKeywords = "暗号通貨専門家, ビットコイン分析, DeFi投資, NFT解説, Web3.0, 暗号通貨投資戦略, ブロックチェーン技術";
+
+// 结构化数据
+const structuredData = {
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "暗号通貨専門家解読",
+  "description": pageDescription,
+  "url": Astro.url.href,
+  "mainEntity": {
+    "@type": "ItemList",
+    "name": "暗号通貨専門家の解読",
+    "itemListElement": cryptoExpertInsights.map((insight, index) => ({
+      "@type": "Article",
+      "position": index + 1,
+      "headline": insight.title,
+      "description": insight.summary,
+      "datePublished": insight.created_at,
+      "author": {
+        "@type": "Person",
+        "name": insight.author
+      }
+    }))
+  }
+};
+---
+
+<Layout 
+  title={pageTitle}
+  description={pageDescription}
+  keywords={pageKeywords}
+  structuredData={structuredData}
+>
+  <Navigation />
+  
+  <!-- Page Header - 简洁的子版块风格 -->
+  <section class="page-header">
+    <div class="container">
+      <div class="header-content">
+        <h1 class="header-title">
+          <div class="header-icon">
+            <i class="fas fa-coins"></i>
+          </div>
+          <span>暗号通貨専門家解読</span>
+        </h1>
+        <p class="header-description">
+          暗号通貨投資の専門家による深い洞察と分析。ビットコイン、DeFi、NFT、Web3.0など、デジタル資産投資に役立つ専門知識をお届けします
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Expert Insights Grid -->
+  <section class="insights-section">
+    <div class="container">
+      <div class="insights-grid">
+        {cryptoExpertInsights.map((insight, index) => (
+          <a href={`/crypto-expert-insight/${insight.id}`} class="insight-card glass" style={`animation-delay: ${index * 0.1}s`}>
+            <!-- 卡片装饰 -->
+            <div class="card-decoration crypto-decoration"></div>
+            
+            <!-- 头部 -->
+            <div class="card-header">
+              <div class="card-icon crypto-icon">
+                <i class="fas fa-coins"></i>
+              </div>
+            </div>
+
+            <!-- 内容 -->
+            <div class="card-content">
+              <h3 class="card-title">{insight.title}</h3>
+              <p class="card-summary">{insight.summary}</p>
+            </div>
+
+            <!-- 标签 -->
+            {insight.tags && insight.tags.length > 0 && (
+              <div class="card-tags">
+                {insight.tags.slice(0, 3).map(tag => (
+                  <span class="tag crypto-tag">{tag}</span>
+                ))}
+              </div>
+            )}
+
+            <!-- 底部 -->
+            <div class="card-footer">
+              <div class="card-meta">
+                <div class="meta-item">
+                  <i class="fas fa-eye"></i>
+                  <span>{insight.view_count.toLocaleString()} 回閲覧</span>
+                </div>
+                <div class="meta-item">
+                  <i class="fas fa-clock"></i>
+                  <span>{new Date(insight.created_at).toLocaleDateString('ja-JP', { 
+                    month: 'numeric', 
+                    day: 'numeric',
+                    timeZone: 'Asia/Tokyo'
+                  })}日 {new Date(insight.created_at).toLocaleTimeString('ja-JP', { 
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    timeZone: 'Asia/Tokyo'
+                  })}</span>
+                </div>
+              </div>
+              
+              {insight.trend && (
+                <div class={`trend-indicator trend-${insight.trend}`}>
+                  <i class={`fas fa-arrow-${insight.trend === 'up' ? 'up' : insight.trend === 'down' ? 'down' : 'right'}`}></i>
+                </div>
+              )}
+            </div>
+
+            <!-- 箭头指示器 -->
+            <div class="card-arrow">
+              <i class="fas fa-arrow-right"></i>
+            </div>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  /* Page Header - 简洁的子版块风格 */
+  .page-header {
+    padding: 3rem 0 2rem;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    border-bottom: 1px solid var(--border-primary);
+  }
+
+  .header-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    text-align: center;
+    max-width: 1000px;
+    margin: 0 auto;
+  }
+
+  .header-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    font-size: 2.5rem;
+    font-weight: 800;
+    color: var(--text-primary);
+    margin: 0;
+    line-height: 1.2;
+  }
+
+  .header-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--text-primary);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+    flex-shrink: 0;
+  }
+
+  .header-description {
+    font-size: 1.15rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    margin: 0;
+  }
+
+  /* Insights Section */
+  .insights-section {
+    padding: 1.8rem 0;
+    background: var(--bg-primary);
+  }
+
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+    margin-bottom: 4rem;
+  }
+
+  /* 响应式网格布局 */
+  @media (min-width: 1400px) {
+    .insights-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 1200px) and (max-width: 1399px) {
+    .insights-grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  @media (min-width: 768px) and (max-width: 1199px) {
+    .insights-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (min-width: 480px) and (max-width: 767px) {
+    .insights-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1rem;
+    }
+  }
+
+  @media (max-width: 479px) {
+    .insights-grid {
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+  }
+
+  /* Insight Card - 精致的毛玻璃媒体块 */
+  .insight-card {
+    position: relative;
+    padding: 2rem;
+    border-radius: var(--border-radius-xl);
+    backdrop-filter: blur(12px);
+    background: rgba(22, 27, 34, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    text-decoration: none;
+    display: flex;
+    flex-direction: column;
+    transition: all var(--transition-normal);
+    user-select: text;
+    -webkit-user-select: text;
+    -moz-user-select: text;
+    -ms-user-select: text;
+    animation: fadeInUp 0.6s ease-out;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    min-height: 320px; /* 统一卡片高度，与新闻页面保持一致 */
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .insight-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent-primary);
+    box-shadow: 0 12px 32px rgba(31, 111, 235, 0.4);
+    background: rgba(22, 27, 34, 0.8);
+  }
+
+  .card-decoration.crypto-decoration {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    opacity: 0;
+    transition: opacity var(--transition-normal);
+  }
+
+  .crypto-card:hover .crypto-decoration {
+    opacity: 1;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: flex-start;
+    align-items: center;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-icon.crypto-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.75rem;
+    color: var(--text-primary);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.35);
+  }
+
+
+  .card-content {
+    flex: 1;
+    margin-bottom: 1.5rem;
+  }
+
+  .card-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin-bottom: 1rem;
+    line-height: 1.4;
+    transition: color var(--transition-normal);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .crypto-card:hover .card-title {
+    color: #f59e0b;
+  }
+
+  .card-summary {
+    font-size: 1rem;
+    color: var(--text-secondary);
+    line-height: 1.7;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .tag.crypto-tag {
+    padding: 0.4rem 0.8rem;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.2);
+    border-radius: var(--border-radius-sm);
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: #f59e0b;
+    transition: all var(--transition-normal);
+  }
+
+  .crypto-card:hover .crypto-tag {
+    background: rgba(245, 158, 11, 0.2);
+    border-color: rgba(245, 158, 11, 0.4);
+  }
+
+  .card-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1.5rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+  }
+
+  .card-meta {
+    display: flex;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .meta-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--text-tertiary);
+  }
+
+  .meta-item i {
+    color: #f59e0b;
+    font-size: 0.9rem;
+  }
+
+  .trend-indicator {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .trend-up {
+    background: rgba(35, 134, 54, 0.2);
+    color: var(--accent-bull);
+  }
+
+  .trend-down {
+    background: rgba(218, 54, 51, 0.2);
+    color: var(--accent-bear);
+  }
+
+  .trend-neutral {
+    background: rgba(139, 148, 158, 0.2);
+    color: var(--text-tertiary);
+  }
+
+  .card-arrow {
+    position: absolute;
+    bottom: 2.5rem;
+    right: 2.5rem;
+    width: 44px;
+    height: 44px;
+    background: linear-gradient(135deg, #f59e0b, #d97706);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-primary);
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: all var(--transition-normal);
+    box-shadow: 0 6px 20px rgba(245, 158, 11, 0.4);
+  }
+
+  .crypto-card:hover .card-arrow {
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* Responsive Design */
+  @media (max-width: 1200px) {
+    .insights-grid {
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 2rem;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .crypto-header {
+      padding: 3rem 0 2rem;
+    }
+
+    .header-title {
+      font-size: 2.25rem;
+      gap: 1rem;
+    }
+
+    .header-icon.crypto-icon {
+      width: 60px;
+      height: 60px;
+      font-size: 1.75rem;
+      border-radius: 15px;
+    }
+
+    .header-description {
+      font-size: 1.1rem;
+    }
+
+    .header-stats {
+      gap: 2rem;
+    }
+
+    .stat-number {
+      font-size: 1.75rem;
+    }
+
+    .insights-grid {
+      grid-template-columns: 1fr;
+      gap: 1.5rem;
+    }
+
+    .insight-card {
+      min-height: 380px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .header-title {
+      font-size: 1.75rem;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .header-icon.crypto-icon {
+      width: 48px;
+      height: 48px;
+      font-size: 1.5rem;
+      border-radius: 12px;
+    }
+
+    .header-description {
+      font-size: 1rem;
+    }
+
+    .header-stats {
+      gap: 1.5rem;
+    }
+
+    .stat-number {
+      font-size: 1.5rem;
+    }
+
+    .card-arrow {
+      bottom: 2rem;
+      right: 2rem;
+      width: 40px;
+      height: 40px;
+    }
+  }
+</style>
