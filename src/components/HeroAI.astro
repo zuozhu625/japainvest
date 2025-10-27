@@ -33,49 +33,19 @@ const heroData = {
 ---
 
 <section class="hero-ai">
-  <!-- 高科技背景动画层 -->
+  <!-- 简化的背景层 -->
   <div class="hero-background">
-    <div class="neural-network"></div>
-    <div class="data-stream"></div>
-    <div class="grid-lines"></div>
-    <div class="floating-particles"></div>
-    <canvas id="particle-canvas" class="particle-canvas"></canvas>
+    <!-- 保留简单的渐变背景 -->
+    <div class="hero-gradient"></div>
     
-    <!-- 金融元素背景 -->
+    <!-- 简化的金融元素 -->
     <div class="financial-elements">
-      <div class="currency-symbols">
-        <span class="symbol btc">₿</span>
-        <span class="symbol dollar">$</span>
-        <span class="symbol yen">¥</span>
-        <span class="symbol euro">€</span>
-      </div>
-      <div class="chart-lines">
-        <svg class="chart-svg" viewBox="0 0 200 100" preserveAspectRatio="none">
-          <!-- 主K线走势 - 蓝色上升趋势 -->
-          <polyline points="0,80 10,75 20,78 30,70 40,72 50,60 60,65 70,55 80,58 90,45 100,50 110,42 120,45 130,35 140,38 150,30 160,33 170,28 180,25 190,22 200,20" 
-                    stroke="rgba(31, 111, 235, 0.9)" fill="none" stroke-width="3" stroke-linecap="round"/>
-          <!-- 次要走势 - 绿色 -->
-          <polyline points="0,85 10,83 20,88 30,85 40,82 50,78 60,75 70,70 80,68 90,62 100,65 110,58 120,60 130,52 140,55 150,48 160,50 170,45 180,42 190,38 200,35" 
-                    stroke="rgba(35, 134, 54, 0.8)" fill="none" stroke-width="2.5" stroke-linecap="round"/>
-          <!-- 波动线 - 金色 -->
-          <polyline points="0,70 10,72 20,68 30,65 40,70 50,67 60,63 70,60 80,62 90,58 100,55 110,52 120,48 130,50 140,45 150,43 160,40 170,38 180,35 190,32 200,30" 
-                    stroke="rgba(245, 158, 11, 0.7)" fill="none" stroke-width="2" stroke-linecap="round"/>
-        </svg>
-        
-        <!-- 左侧K线图 - 紫色 -->
-        <svg class="chart-svg-left" viewBox="0 0 200 100" preserveAspectRatio="none">
-          <polyline points="0,50 10,48 20,52 30,45 40,48 50,40 60,43 70,38 80,42 90,35 100,38 110,32 120,35 130,28 140,32 150,25 160,28 170,22 180,25 190,20 200,23" 
-                    stroke="rgba(137, 87, 229, 0.8)" fill="none" stroke-width="2.5" stroke-linecap="round"/>
-        </svg>
-      </div>
       <div class="trading-data">
         <div class="data-item">BTC/USD <span class="price-up">+5.2%</span></div>
         <div class="data-item">ETH/USD <span class="price-up">+3.8%</span></div>
         <div class="data-item">NIKKEI <span class="price-down">-0.5%</span></div>
       </div>
     </div>
-    
-    <div class="hero-gradient"></div>
   </div>
   
   <div class="container">
@@ -174,12 +144,6 @@ const heroData = {
     </div>
   </div>
   
-  <!-- 浮动代码片段效果 -->
-  <div class="code-snippets">
-    <div class="code-line">{'>'} Analyzing market trends...</div>
-    <div class="code-line">{'>'} Processing neural network...</div>
-    <div class="code-line">{'>'} Generating insights...</div>
-  </div>
 </section>
 
 <style>
@@ -194,7 +158,7 @@ const heroData = {
     background: #000000;
   }
 
-  /* ==================== 高科技背景系统 ==================== */
+  /* ==================== 极简背景系统 ==================== */
   .hero-background {
     position: absolute;
     top: 0;
@@ -205,232 +169,9 @@ const heroData = {
     overflow: hidden;
   }
 
-  /* 神经网络脉冲动画 */
-  .neural-network {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: 
-      radial-gradient(circle at 20% 30%, rgba(31, 111, 235, 0.15) 0%, transparent 25%),
-      radial-gradient(circle at 80% 20%, rgba(137, 87, 229, 0.15) 0%, transparent 25%),
-      radial-gradient(circle at 60% 70%, rgba(35, 134, 54, 0.1) 0%, transparent 25%),
-      radial-gradient(circle at 30% 80%, rgba(245, 158, 11, 0.1) 0%, transparent 25%);
-    animation: neuralPulse 8s ease-in-out infinite;
-  }
-
-  @keyframes neuralPulse {
-    0%, 100% { opacity: 0.6; transform: scale(1); filter: blur(20px); }
-    50% { opacity: 1; transform: scale(1.05); filter: blur(30px); }
-  }
-
-  /* 数据流光效 */
-  .data-stream {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: linear-gradient(90deg, transparent 0%, rgba(31, 111, 235, 0.15) 50%, transparent 100%);
-    background-size: 200% 100%;
-    animation: dataFlow 3s linear infinite;
-  }
-
-  @keyframes dataFlow {
-    from { background-position: -200% 0; }
-    to { background-position: 200% 0; }
-  }
-
-  /* 网格线扫描 */
-  .grid-lines {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: 
-      linear-gradient(rgba(31, 111, 235, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(31, 111, 235, 0.05) 1px, transparent 1px);
-    background-size: 50px 50px;
-    animation: gridMove 20s linear infinite;
-  }
-
-  @keyframes gridMove {
-    from { transform: translate(0, 0); }
-    to { transform: translate(50px, 50px); }
-  }
-
-  /* 浮动粒子效果 */
-  .floating-particles {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image: 
-      radial-gradient(2px 2px at 20% 30%, rgba(31, 111, 235, 0.6), transparent),
-      radial-gradient(2px 2px at 60% 70%, rgba(137, 87, 229, 0.6), transparent),
-      radial-gradient(1px 1px at 50% 50%, rgba(245, 158, 11, 0.6), transparent),
-      radial-gradient(2px 2px at 80% 10%, rgba(35, 134, 54, 0.6), transparent),
-      radial-gradient(1px 1px at 90% 60%, rgba(31, 111, 235, 0.6), transparent);
-    animation: particleFloat 15s ease-in-out infinite;
-  }
-
-  @keyframes particleFloat {
-    0%, 100% { transform: translateY(0) translateX(0); opacity: 0.3; }
-    50% { transform: translateY(-40px) translateX(30px); opacity: 0.8; }
-  }
-
-  .particle-canvas {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 1;
-  }
-
-  /* 金融元素背景 */
+  /* 移除金融元素动画以提升性能 */
   .financial-elements {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 1;
-    opacity: 1;
-    overflow: hidden;
-  }
-
-  .currency-symbols {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-  }
-
-  .symbol {
-    position: absolute;
-    font-size: 6rem;
-    font-weight: 700;
-    color: rgba(31, 111, 235, 0.08);
-    animation: symbolFloat 20s ease-in-out infinite;
-    text-shadow: 0 0 40px rgba(31, 111, 235, 0.2);
-  }
-
-  .symbol.btc {
-    top: 15%;
-    left: 8%;
-    animation-delay: 0s;
-  }
-
-  .symbol.dollar {
-    top: 70%;
-    left: 12%;
-    animation-delay: 5s;
-    color: rgba(35, 134, 54, 0.08);
-    text-shadow: 0 0 40px rgba(35, 134, 54, 0.2);
-  }
-
-  .symbol.yen {
-    top: 30%;
-    right: 12%;
-    animation-delay: 10s;
-    color: rgba(245, 158, 11, 0.08);
-    text-shadow: 0 0 40px rgba(245, 158, 11, 0.2);
-  }
-
-  .symbol.euro {
-    top: 60%;
-    right: 18%;
-    animation-delay: 15s;
-    color: rgba(137, 87, 229, 0.08);
-    text-shadow: 0 0 40px rgba(137, 87, 229, 0.2);
-  }
-
-  @keyframes symbolFloat {
-    0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
-    25% { transform: translateY(-30px) rotate(5deg); opacity: 0.8; }
-    50% { transform: translateY(0) rotate(0deg); opacity: 0.6; }
-    75% { transform: translateY(30px) rotate(-5deg); opacity: 0.8; }
-  }
-
-  .chart-lines {
-    position: absolute;
-    width: 100%;
-    height: 100%;
-    opacity: 1;
-  }
-
-  .chart-svg {
-    position: absolute;
-    width: 50%;
-    height: 40%;
-    right: 8%;
-    bottom: 25%;
-    animation: chartPulse 5s ease-in-out infinite;
-    filter: drop-shadow(0 0 15px rgba(31, 111, 235, 0.8));
-  }
-
-  .chart-svg-left {
-    position: absolute;
-    width: 45%;
-    height: 35%;
-    left: 5%;
-    top: 20%;
-    animation: chartPulse 5s ease-in-out infinite 2.5s;
-    filter: drop-shadow(0 0 15px rgba(137, 87, 229, 0.8));
-  }
-
-  .chart-svg polyline {
-    filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 15px currentColor);
-  }
-
-  .chart-svg-left polyline {
-    filter: drop-shadow(0 0 8px currentColor) drop-shadow(0 0 15px currentColor);
-  }
-
-  @keyframes chartPulse {
-    0%, 100% { opacity: 0.8; transform: scale(1); }
-    50% { opacity: 1; transform: scale(1.02); }
-  }
-
-  .trading-data {
-    position: absolute;
-    top: 15%;
-    right: 3%;
-    display: flex;
-    flex-direction: column;
-    gap: 0.6rem;
-    font-family: 'Courier New', monospace;
-    font-size: 0.85rem;
-    opacity: 0.7;
-    animation: dataScroll 15s linear infinite;
-  }
-
-  @keyframes dataScroll {
-    0%, 100% { opacity: 0.5; transform: translateY(0); }
-    50% { opacity: 0.9; transform: translateY(-10px); }
-  }
-
-  .data-item {
-    color: rgba(255, 255, 255, 0.7);
-    white-space: nowrap;
-    text-shadow: 0 0 10px rgba(31, 111, 235, 0.5);
-    padding: 0.4rem 0.8rem;
-    background: rgba(0, 0, 0, 0.4);
-    border-left: 2px solid rgba(31, 111, 235, 0.6);
-    backdrop-filter: blur(5px);
-  }
-
-  .price-up {
-    color: rgba(35, 134, 54, 1);
-    text-shadow: 0 0 10px rgba(35, 134, 54, 0.8);
-  }
-
-  .price-down {
-    color: rgba(218, 54, 51, 1);
-    text-shadow: 0 0 10px rgba(218, 54, 51, 0.8);
+    display: none;
   }
 
   .hero-gradient {
@@ -440,10 +181,7 @@ const heroData = {
     right: 0;
     bottom: 0;
     z-index: 2;
-    background: 
-      radial-gradient(ellipse at top, rgba(31, 111, 235, 0.12) 0%, transparent 60%),
-      radial-gradient(ellipse at bottom right, rgba(137, 87, 229, 0.08) 0%, transparent 50%),
-      linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.95) 100%);
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.95) 100%);
   }
 
   /* ==================== 内容布局 ==================== */
@@ -468,129 +206,60 @@ const heroData = {
     gap: 1.5rem;
   }
 
-  /* ==================== AI徽章 ==================== */
+  /* ==================== AI徽章 - 极简版 ==================== */
   .ai-badge {
     position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.75rem;
     padding: 1rem 1.75rem;
-    background: linear-gradient(135deg, rgba(31, 111, 235, 0.25), rgba(137, 87, 229, 0.25));
-    border: 1px solid rgba(31, 111, 235, 0.6);
+    background: rgba(31, 111, 235, 0.15);
+    border: 1px solid rgba(31, 111, 235, 0.5);
     border-radius: 50px;
     color: #FFFFFF;
     font-weight: 700;
     font-size: 0.9rem;
     width: fit-content;
-    backdrop-filter: blur(15px);
-    box-shadow: 
-      0 0 40px rgba(31, 111, 235, 0.5),
-      0 0 80px rgba(31, 111, 235, 0.3),
-      inset 0 0 30px rgba(31, 111, 235, 0.15),
-      inset 0 1px 1px rgba(255, 255, 255, 0.3);
-    animation: badgeFloat 3s ease-in-out infinite;
-    text-shadow: 0 0 20px rgba(31, 111, 235, 0.8);
+    transition: all 0.3s ease;
   }
 
-  @keyframes badgeFloat {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-5px); }
+  .ai-badge:hover {
+    transform: translateY(-2px);
+    background: rgba(31, 111, 235, 0.2);
   }
 
-  .badge-pulse {
-    position: absolute;
-    top: -2px;
-    left: -2px;
-    right: -2px;
-    bottom: -2px;
-    border-radius: 50px;
-    background: linear-gradient(135deg, rgba(31, 111, 235, 0.5), rgba(137, 87, 229, 0.5));
-    animation: badgePulse 2s ease-in-out infinite;
-    z-index: -1;
-  }
-
-  @keyframes badgePulse {
-    0%, 100% { opacity: 0; transform: scale(1); }
-    50% { opacity: 0.5; transform: scale(1.05); }
-  }
-
-  .badge-glow {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 100%;
-    height: 100%;
-    transform: translate(-50%, -50%);
-    background: radial-gradient(circle, rgba(31, 111, 235, 0.4) 0%, transparent 70%);
-    filter: blur(20px);
-    animation: glowPulse 3s ease-in-out infinite;
-  }
-
-  @keyframes glowPulse {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 0.8; }
-  }
-
-  /* ==================== 标题 ==================== */
+  /* ==================== 标题 - 极简版 ==================== */
   .hero-title {
     font-size: 3.15rem;
     font-weight: 900;
     line-height: 1.1;
     margin: 0;
-    animation: titleFadeIn 1s ease-out;
-    filter: drop-shadow(0 0 30px rgba(31, 111, 235, 0.6));
-  }
-
-  @keyframes titleFadeIn {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   .gradient-text {
-    background: linear-gradient(135deg, #4A9EFF 0%, #A77FFF 50%, #FFB347 100%);
+    background: linear-gradient(135deg, #4A9EFF 0%, #A77FFF 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
-    animation: gradientShift 5s ease infinite;
-    background-size: 200% 200%;
-    filter: brightness(1.3) contrast(1.2);
     position: relative;
   }
 
-  @keyframes gradientShift {
-    0%, 100% { background-position: 0% 50%; }
-    50% { background-position: 100% 50%; }
-  }
-
-  /* ==================== 副标题 ==================== */
+  /* ==================== 副标题 - 极简版 ==================== */
   .hero-subtitle {
     font-size: 1.12rem;
     color: rgba(255, 255, 255, 0.85);
     line-height: 1.6;
     margin: 0;
     max-width: 550px;
-    animation: subtitleFadeIn 1s ease-out 0.2s both;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     font-weight: 400;
     letter-spacing: 0.3px;
   }
 
-  @keyframes subtitleFadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  /* ==================== 高科技按钮 ==================== */
+  /* ==================== 简化按钮 ==================== */
   .hero-actions {
     display: flex;
     gap: 1.25rem;
     flex-wrap: wrap;
-    animation: actionsFadeIn 1s ease-out 0.4s both;
-  }
-
-  @keyframes actionsFadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   .btn-ai {
@@ -603,8 +272,7 @@ const heroData = {
     align-items: center;
     gap: 0.75rem;
     text-decoration: none;
-    overflow: hidden;
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.3s ease;
     z-index: 1;
   }
 
@@ -612,13 +280,6 @@ const heroData = {
     background: linear-gradient(135deg, #1F6FEB, #8957E5);
     color: #FFFFFF;
     border: 1px solid rgba(31, 111, 235, 0.8);
-    box-shadow: 
-      0 0 40px rgba(31, 111, 235, 0.6),
-      0 0 80px rgba(31, 111, 235, 0.4),
-      inset 0 0 30px rgba(255, 255, 255, 0.15),
-      inset 0 2px 0 rgba(255, 255, 255, 0.3),
-      inset 0 -2px 0 rgba(0, 0, 0, 0.3);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     font-weight: 700;
   }
 
@@ -626,55 +287,15 @@ const heroData = {
     background: rgba(0, 0, 0, 0.6);
     color: #FFFFFF;
     border: 1px solid rgba(31, 111, 235, 0.5);
-    backdrop-filter: blur(15px);
-    box-shadow: 
-      0 0 30px rgba(31, 111, 235, 0.3),
-      inset 0 0 20px rgba(31, 111, 235, 0.1),
-      inset 0 1px 0 rgba(255, 255, 255, 0.2);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
     font-weight: 700;
   }
 
   .btn-ai:hover {
-    transform: translateY(-3px) scale(1.02);
-    box-shadow: 
-      0 8px 50px rgba(31, 111, 235, 0.8),
-      0 0 100px rgba(31, 111, 235, 0.6);
-    filter: brightness(1.2);
+    transform: translateY(-2px);
+    background: linear-gradient(135deg, #2F7FFC, #9967F5);
   }
 
-  .btn-glow {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
-    animation: buttonGlow 3s linear infinite;
-    z-index: -1;
-  }
-
-  @keyframes buttonGlow {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(100%); }
-  }
-
-  .btn-scan {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.8), transparent);
-    animation: scanLine 2s ease-in-out infinite;
-  }
-
-  @keyframes scanLine {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(50px); }
-  }
-
-  /* ==================== AI统计卡片 ==================== */
+  /* ==================== AI统计卡片 - 简化版 ==================== */
   .hero-stats {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -689,28 +310,13 @@ const heroData = {
     border: 1px solid rgba(31, 111, 235, 0.4);
     border-radius: 14px;
     text-align: center;
-    backdrop-filter: blur(15px);
-    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: cardFadeIn 0.6s ease-out both;
+    transition: all 0.3s ease;
     overflow: hidden;
-    box-shadow: 
-      0 0 30px rgba(31, 111, 235, 0.3),
-      inset 0 0 20px rgba(31, 111, 235, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  @keyframes cardFadeIn {
-    from { opacity: 0; transform: translateY(30px) scale(0.9); }
-    to { opacity: 1; transform: translateY(0) scale(1); }
   }
 
   .cyber-card:hover {
-    transform: translateY(-8px);
+    transform: translateY(-4px);
     border-color: rgba(31, 111, 235, 0.8);
-    box-shadow: 
-      0 12px 50px rgba(31, 111, 235, 0.6),
-      0 0 80px rgba(31, 111, 235, 0.4),
-      inset 0 0 30px rgba(31, 111, 235, 0.15);
     background: rgba(31, 111, 235, 0.15);
   }
 
@@ -731,42 +337,6 @@ const heroData = {
     justify-content: center;
     font-size: 1.2rem;
     color: var(--accent-primary);
-    animation: iconRotate 10s linear infinite;
-  }
-
-  @keyframes iconRotate {
-    from { transform: rotate(0deg); }
-    to { transform: rotate(360deg); }
-  }
-
-  .icon-orbit {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    width: 50px;
-    height: 50px;
-    border: 2px solid rgba(31, 111, 235, 0.3);
-    border-radius: 50%;
-    transform: translate(-50%, -50%);
-    animation: orbitSpin 3s linear infinite;
-  }
-
-  .icon-orbit::before {
-    content: '';
-    position: absolute;
-    top: -3px;
-    left: 50%;
-    width: 6px;
-    height: 6px;
-    background: rgba(31, 111, 235, 0.8);
-    border-radius: 50%;
-    transform: translateX(-50%);
-    box-shadow: 0 0 10px rgba(31, 111, 235, 0.8);
-  }
-
-  @keyframes orbitSpin {
-    from { transform: translate(-50%, -50%) rotate(0deg); }
-    to { transform: translate(-50%, -50%) rotate(360deg); }
   }
 
   .stat-value {
@@ -777,13 +347,7 @@ const heroData = {
     -webkit-text-fill-color: transparent;
     background-clip: text;
     margin-bottom: 0.3rem;
-    animation: numberCounter 2s ease-out;
-    filter: brightness(1.4) drop-shadow(0 0 20px rgba(31, 111, 235, 0.8));
-  }
-
-  @keyframes numberCounter {
-    from { opacity: 0; transform: translateY(10px); }
-    to { opacity: 1; transform: translateY(0); }
+    filter: brightness(1.2);
   }
 
   .stat-label {
@@ -795,22 +359,7 @@ const heroData = {
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
   }
 
-  .stat-pulse {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.8), transparent);
-    animation: pulseMove 3s ease-in-out infinite;
-  }
-
-  @keyframes pulseMove {
-    0%, 100% { transform: translateX(-100%); opacity: 0; }
-    50% { transform: translateX(0); opacity: 1; }
-  }
-
-  /* ==================== 全息功能卡片 ==================== */
+  /* ==================== 简化功能卡片 ==================== */
   .hero-features {
     display: flex;
     flex-direction: column;
@@ -823,73 +372,14 @@ const heroData = {
     background: rgba(0, 0, 0, 0.5);
     border: 1px solid rgba(31, 111, 235, 0.4);
     border-radius: 16px;
-    backdrop-filter: blur(20px);
-    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    animation: hologramFadeIn 0.8s ease-out both;
+    transition: all 0.3s ease;
     overflow: hidden;
-    box-shadow: 
-      0 0 40px rgba(31, 111, 235, 0.3),
-      inset 0 0 30px rgba(31, 111, 235, 0.05),
-      inset 0 2px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  @keyframes hologramFadeIn {
-    from { opacity: 0; transform: translateX(50px) rotateY(-15deg); }
-    to { opacity: 1; transform: translateX(0) rotateY(0deg); }
   }
 
   .hologram-card:hover {
-    transform: translateY(-10px) scale(1.02);
+    transform: translateY(-4px);
     border-color: rgba(31, 111, 235, 0.8);
-    box-shadow: 
-      0 20px 70px rgba(31, 111, 235, 0.7),
-      0 0 100px rgba(31, 111, 235, 0.5),
-      inset 0 0 40px rgba(31, 111, 235, 0.2);
     background: rgba(31, 111, 235, 0.15);
-  }
-
-  .card-border-glow {
-    position: absolute;
-    top: -2px;
-    left: -2px;
-    right: -2px;
-    bottom: -2px;
-    border-radius: 20px;
-    background: linear-gradient(135deg, rgba(31, 111, 235, 0.6), rgba(137, 87, 229, 0.6));
-    opacity: 0;
-    transition: opacity 0.4s;
-    z-index: -1;
-    filter: blur(10px);
-  }
-
-  .hologram-card:hover .card-border-glow {
-    opacity: 1;
-    animation: borderPulse 2s ease-in-out infinite;
-  }
-
-  @keyframes borderPulse {
-    0%, 100% { opacity: 0.5; }
-    50% { opacity: 1; }
-  }
-
-  .card-scan-line {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.8), transparent);
-    animation: cardScan 3s ease-in-out infinite;
-    opacity: 0;
-  }
-
-  .hologram-card:hover .card-scan-line {
-    opacity: 1;
-  }
-
-  @keyframes cardScan {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(150px); }
   }
 
   .feature-icon-wrapper {
@@ -909,30 +399,7 @@ const heroData = {
     font-size: 1.4rem;
     color: #fff;
     position: relative;
-    animation: iconFloat 3s ease-in-out infinite;
     flex-shrink: 0;
-  }
-
-  @keyframes iconFloat {
-    0%, 100% { transform: translateY(0) rotate(0deg); }
-    50% { transform: translateY(-5px) rotate(3deg); }
-  }
-
-  .icon-pulse {
-    position: absolute;
-    top: -4px;
-    left: -4px;
-    right: -4px;
-    bottom: -4px;
-    border-radius: 12px;
-    background: inherit;
-    opacity: 0.5;
-    animation: iconPulseAnim 2s ease-in-out infinite;
-  }
-
-  @keyframes iconPulseAnim {
-    0%, 100% { opacity: 0; transform: scale(1); }
-    50% { opacity: 0.8; transform: scale(1.15); }
   }
 
   .feature-content {
@@ -958,42 +425,7 @@ const heroData = {
     text-shadow: 0 1px 5px rgba(0, 0, 0, 0.5);
   }
 
-  /* 科技感边角装饰 */
-  .card-corner {
-    position: absolute;
-    width: 20px;
-    height: 20px;
-    border: 2px solid rgba(31, 111, 235, 0.5);
-    transition: all 0.4s;
-  }
-
-  .card-corner.tl { top: 10px; left: 10px; border-right: none; border-bottom: none; }
-  .card-corner.tr { top: 10px; right: 10px; border-left: none; border-bottom: none; }
-  .card-corner.bl { bottom: 10px; left: 10px; border-right: none; border-top: none; }
-  .card-corner.br { bottom: 10px; right: 10px; border-left: none; border-top: none; }
-
-  .hologram-card:hover .card-corner {
-    border-color: rgba(31, 111, 235, 1);
-    width: 30px;
-    height: 30px;
-  }
-
-  .data-flow {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.6), transparent);
-    animation: dataFlowAnim 2s linear infinite;
-  }
-
-  @keyframes dataFlowAnim {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(100%); }
-  }
-
-  /* ==================== AI处理指示器 ==================== */
+  /* ==================== 简化AI处理指示器 ==================== */
   .ai-indicator {
     display: flex;
     align-items: center;
@@ -1002,18 +434,7 @@ const heroData = {
     background: rgba(0, 0, 0, 0.6);
     border: 1px solid rgba(35, 134, 54, 0.5);
     border-radius: 10px;
-    backdrop-filter: blur(15px);
     margin-top: 0.8rem;
-    animation: indicatorFadeIn 1s ease-out 0.6s both;
-    box-shadow: 
-      0 0 30px rgba(35, 134, 54, 0.3),
-      inset 0 0 20px rgba(35, 134, 54, 0.05),
-      inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  }
-
-  @keyframes indicatorFadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
   }
 
   .indicator-dot {
@@ -1021,15 +442,6 @@ const heroData = {
     height: 12px;
     background: #3FB950;
     border-radius: 50%;
-    animation: dotPulse 2s ease-in-out infinite;
-    box-shadow: 
-      0 0 20px rgba(63, 185, 80, 1),
-      0 0 40px rgba(63, 185, 80, 0.6);
-  }
-
-  @keyframes dotPulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.6; transform: scale(0.8); }
   }
 
   .ai-indicator span {
@@ -1051,41 +463,7 @@ const heroData = {
     height: 100%;
     background: linear-gradient(90deg, #238636, #1F6FEB);
     border-radius: 2px;
-    animation: loadingProgress 2s ease-in-out infinite;
-  }
-
-  @keyframes loadingProgress {
-    0% { width: 0%; }
-    50% { width: 70%; }
-    100% { width: 100%; }
-  }
-
-  /* ==================== 代码片段效果 ==================== */
-  .code-snippets {
-    position: absolute;
-    bottom: 3rem;
-    left: 2rem;
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    font-family: 'Courier New', monospace;
-    font-size: 0.85rem;
-    color: rgba(31, 111, 235, 0.6);
-    opacity: 0.4;
-    pointer-events: none;
-  }
-
-  .code-line {
-    animation: codeBlink 3s ease-in-out infinite;
-  }
-
-  .code-line:nth-child(1) { animation-delay: 0s; }
-  .code-line:nth-child(2) { animation-delay: 1s; }
-  .code-line:nth-child(3) { animation-delay: 2s; }
-
-  @keyframes codeBlink {
-    0%, 90%, 100% { opacity: 0.3; }
-    45% { opacity: 0.8; }
+    width: 70%;
   }
 
   /* ==================== 响应式设计 ==================== */
@@ -1169,117 +547,4 @@ const heroData = {
   }
 </style>
 
-<script>
-  // 数字滚动动画
-  function animateCounter(element: HTMLElement) {
-    const target = element.getAttribute('data-value');
-    if (!target) return;
-    
-    const isPercent = target.includes('%');
-    const isPlus = target.includes('+');
-    const numericValue = parseFloat(target.replace(/[^0-9.]/g, ''));
-    
-    let current = 0;
-    const increment = numericValue / 50;
-    const duration = 2000;
-    const stepTime = duration / 50;
-    
-    const timer = setInterval(() => {
-      current += increment;
-      if (current >= numericValue) {
-        current = numericValue;
-        clearInterval(timer);
-      }
-      
-      let displayValue = current < 1 ? current.toFixed(1) : Math.floor(current).toString();
-      if (isPercent) displayValue += '%';
-      if (isPlus && current >= numericValue) displayValue += '+';
-      
-      element.textContent = displayValue;
-    }, stepTime);
-  }
-
-  // 页面加载后执行动画
-  document.addEventListener('DOMContentLoaded', () => {
-    const counters = document.querySelectorAll('.stat-value');
-    const observer = new IntersectionObserver((entries) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          animateCounter(entry.target as HTMLElement);
-          observer.unobserve(entry.target);
-        }
-      });
-    });
-    
-    counters.forEach(counter => observer.observe(counter));
-  });
-
-  // Canvas粒子效果
-  const canvas = document.getElementById('particle-canvas') as HTMLCanvasElement;
-  if (canvas) {
-    const ctx = canvas.getContext('2d');
-    if (ctx) {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-      
-      const particles: Array<{x: number, y: number, vx: number, vy: number, size: number}> = [];
-      const particleCount = 50;
-      
-      for (let i = 0; i < particleCount; i++) {
-        particles.push({
-          x: Math.random() * canvas.width,
-          y: Math.random() * canvas.height,
-          vx: (Math.random() - 0.5) * 0.5,
-          vy: (Math.random() - 0.5) * 0.5,
-          size: Math.random() * 2 + 1
-        });
-      }
-      
-      function animate() {
-        if (!ctx) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        
-        particles.forEach((particle, i) => {
-          particle.x += particle.vx;
-          particle.y += particle.vy;
-          
-          if (particle.x < 0 || particle.x > canvas.width) particle.vx *= -1;
-          if (particle.y < 0 || particle.y > canvas.height) particle.vy *= -1;
-          
-          ctx.beginPath();
-          ctx.arc(particle.x, particle.y, particle.size, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(31, 111, 235, 0.5)';
-          ctx.fill();
-          
-          // 连接附近的粒子
-          particles.forEach((otherParticle, j) => {
-            if (i !== j) {
-              const dx = particle.x - otherParticle.x;
-              const dy = particle.y - otherParticle.y;
-              const distance = Math.sqrt(dx * dx + dy * dy);
-              
-              if (distance < 150) {
-                ctx.beginPath();
-                ctx.moveTo(particle.x, particle.y);
-                ctx.lineTo(otherParticle.x, otherParticle.y);
-                ctx.strokeStyle = `rgba(31, 111, 235, ${0.2 * (1 - distance / 150)})`;
-                ctx.lineWidth = 0.5;
-                ctx.stroke();
-              }
-            }
-          });
-        });
-        
-        requestAnimationFrame(animate);
-      }
-      
-      animate();
-      
-      window.addEventListener('resize', () => {
-        canvas.width = window.innerWidth;
-        canvas.height = window.innerHeight;
-      });
-    }
-  }
-</script>
 

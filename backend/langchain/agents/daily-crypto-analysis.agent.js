@@ -163,8 +163,22 @@ class DailyCryptoAnalysisAgent {
         }
       ]);
 
+      // 解析 AI 响应 - 修复messageLike错误
+      let aiContent = '';
+      if (typeof aiResponse === 'string') {
+        aiContent = aiResponse;
+      } else if (aiResponse && aiResponse.content) {
+        // 处理 LangChain Message 对象
+        aiContent = typeof aiResponse.content === 'string' 
+          ? aiResponse.content 
+          : String(aiResponse.content);
+      } else if (aiResponse && typeof aiResponse === 'object') {
+        // 其他对象格式
+        aiContent = JSON.stringify(aiResponse);
+      }
+      
       // 解析 AI 响应
-      const aiInsights = this.parseAIResponse(aiResponse.content);
+      const aiInsights = this.parseAIResponse(aiContent);
       
       // 将 AI 洞察整合到分析结果中
       return this.integrateAIInsights(analysisResults, aiInsights);

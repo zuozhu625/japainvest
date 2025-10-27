@@ -254,42 +254,6 @@ const organizationSchema = {
   <body>
     <slot />
     
-    <!-- Intersection Observer for animations -->
-    <script>
-      // Add fade-in animation on scroll
-      const observerOptions = {
-        threshold: 0.1,
-        rootMargin: '0px 0px -50px 0px'
-      };
-
-      const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('visible');
-          }
-        });
-      }, observerOptions);
-
-      // Observe elements with fade-in class
-      document.addEventListener('DOMContentLoaded', () => {
-        const fadeElements = document.querySelectorAll('.fade-in');
-        fadeElements.forEach(el => observer.observe(el));
-        
-        // Add fade-in class to content sections
-        const contentSections = document.querySelectorAll('.content-section');
-        contentSections.forEach(section => {
-          section.classList.add('fade-in');
-          observer.observe(section);
-        });
-        
-        // Add fade-in class to media blocks
-        const mediaBlocks = document.querySelectorAll('.media-block');
-        mediaBlocks.forEach((block, index) => {
-          block.classList.add('fade-in');
-          (block as HTMLElement).style.animationDelay = `${index * 0.1}s`;
-          observer.observe(block);
-        });
-      });
-    </script>
+    <!-- 移除Intersection Observer以提升性能 -->
   </body>
 </html>

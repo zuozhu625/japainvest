@@ -1637,9 +1637,11 @@ JSONオブジェクトのみを出力してください：`;
         title: item.title,
         link: item.link,
         pubDate: item.pubDate,
-        source: item.sourceName,
-        description: item.rssDescription,
-        category: 'stock',
+        sourceName: item.sourceName,
+        rssDescription: item.rssDescription,
+        sourceLanguage: item.sourceLanguage || 'en',
+        sourcePriority: item.sourcePriority || 3,
+        freshnessScore: item.freshnessScore || 0,
         processed: false,
         createdAt: new Date()
       }));

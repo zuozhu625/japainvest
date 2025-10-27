@@ -5,6 +5,18 @@ const prisma = getPrismaClient();
 import { asyncHandler } from '../middleware/errorHandler.js';
 import { logger } from '../utils/logger.js';
 import config from '../config/index.js';
+import { determinePublishTime } from '../config/publishing-schedule.js';
+
+// Slug生成工具函数
+const generateSlug = (title) => {
+  if (!title) return 'article-' + Date.now();
+  return title
+    .toLowerCase()
+    .replace(/[^\w\s-]/g, '')
+    .replace(/[\s_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .substring(0, 100) + '-' + Date.now();
+};
 
 const router = express.Router();
 
@@ -45,6 +57,7 @@ router.post('/n8n/article', asyncHandler(async (req, res) => {
                 title: articleData.title,
                 content: articleData.content,
                 summary: articleData.summary,
+                slug: generateSlug(articleData.title),
                 url: articleData.url,
                 externalId: articleData.id,
                 source: articleData.source || 'n8n',
@@ -257,29 +270,43 @@ router.post('/crypto/news', asyncHandler(async (req, res) => {
           });
           
           if (!existingArticle) {
+            // 根据发布时间定时判断是否立即发布
+            const publishInfo = determinePublishTime('crypto-expert-insight', new Date(articleData.publishedAt));
+            
             // 创建新数字货币新闻
             await prisma.article.create({
               data: {
                 title: articleData.title,
                 content: articleData.content,
                 summary: articleData.summary,
+                slug: generateSlug(articleData.title),
                 url: articleData.url,
                 externalId: articleData.id,
                 source: articleData.source || 'crypto-news',
                 category: 'crypto-news', // 固定分类
-                subcategory: articleData.subcategory || '市场动向',
+                subcategory: articleData.subcategory || '市場動向',
                 symbol: articleData.symbol, // BTC, ETH等
-                publishedAt: new Date(articleData.publishedAt),
-                status: 'published',
+                publishedAt: publishInfo.publishedAt || new Date(articleData.publishedAt),
+                status: publishInfo.status, // 'published' 或 'scheduled'
                 authorId: articleData.authorId || null,
-                metadata: articleData.metadata ? JSON.stringify(articleData.metadata) : null
+                metadata: articleData.metadata ? JSON.stringify({
+                  ...JSON.parse(articleData.metadata || '{}'),
+                  scheduledFor: publishInfo.scheduledFor,
+                  publishSchedule: publishInfo.status
+                }) : JSON.stringify({
+                  scheduledFor: publishInfo.scheduledFor,
+                  publishSchedule: publishInfo.status
+                })
               }
             });
             
+            const statusMsg = publishInfo.status === 'published' ? '已发布' : `已计划发布`;
             logger.info('新数字货币新闻已创建', { 
               externalId: articleData.id, 
               title: articleData.title,
-              symbol: articleData.symbol 
+              symbol: articleData.symbol,
+              status: statusMsg,
+              scheduledFor: publishInfo.scheduledFor
             });
           } else {
             logger.info('数字货币新闻已存在，跳过', { externalId: articleData.id });
@@ -356,32 +383,49 @@ router.post('/stock/news', asyncHandler(async (req, res) => {
           });
           
           if (!existingArticle) {
+            // 根据发布时间定时判断是否立即发布
+            const publishInfo = determinePublishTime('stock-expert-insight', new Date(articleData.publishedAt));
+            
+            // 生成slug
+            const slug = generateSlug(articleData.title);
+            
             // 创建新股票新闻
             await prisma.article.create({
               data: {
                 title: articleData.title,
                 content: articleData.content,
                 summary: articleData.summary,
+                slug: slug,
                 url: articleData.url,
                 externalId: articleData.id,
                 source: articleData.source || 'stock-news',
                 category: 'stock-news', // 固定分类
-                subcategory: articleData.subcategory || '企业财报',
+                subcategory: articleData.subcategory || '企業財報',
                 symbol: articleData.symbol, // AAPL, 7203等
                 sector: articleData.sector, // 行业分类
                 companyName: articleData.companyName, // 公司名称
-                publishedAt: new Date(articleData.publishedAt),
-                status: 'published',
+                publishedAt: publishInfo.publishedAt || new Date(articleData.publishedAt),
+                status: publishInfo.status, // 'published' 或 'scheduled'
                 authorId: articleData.authorId || null,
-                metadata: articleData.metadata ? JSON.stringify(articleData.metadata) : null
+                metadata: articleData.metadata ? JSON.stringify({
+                  ...JSON.parse(articleData.metadata || '{}'),
+                  scheduledFor: publishInfo.scheduledFor,
+                  publishSchedule: publishInfo.status
+                }) : JSON.stringify({
+                  scheduledFor: publishInfo.scheduledFor,
+                  publishSchedule: publishInfo.status
+                })
               }
             });
             
+            const statusMsg = publishInfo.status === 'published' ? '已发布' : `已计划发布`;
             logger.info('新股票新闻已创建', { 
               externalId: articleData.id, 
               title: articleData.title,
               symbol: articleData.symbol,
-              companyName: articleData.companyName 
+              companyName: articleData.companyName,
+              status: statusMsg,
+              scheduledFor: publishInfo.scheduledFor
             });
           } else {
             logger.info('股票新闻已存在，跳过', { externalId: articleData.id });

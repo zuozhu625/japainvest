@@ -824,8 +824,8 @@ ${this.config.fundFlowMethodLabel}
    */
   async validateReport(report) {
     try {
-      // 基本字段验证
-      const requiredFields = ['title', 'summary', 'content', 'author'];
+      // 基本字段验证 - 移除author因为它由API层处理
+      const requiredFields = ['title', 'summary', 'content'];
       for (const field of requiredFields) {
         if (!report[field] || typeof report[field] !== 'string' || report[field].trim().length === 0) {
           throw new Error(`报告缺少必需字段: ${field}`);
@@ -841,6 +841,11 @@ ${this.config.fundFlowMethodLabel}
       const hasJapanese = /[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FAF]/.test(report.content);
       if (!hasJapanese) {
         console.warn('⚠️ 警告: 报告内容可能不包含日语字符');
+      }
+
+      // 添加默认author如果不存在
+      if (!report.author) {
+        report.author = 'AI 暗号通貨アナリスト';
       }
 
       // 添加时间戳

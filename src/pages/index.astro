@@ -75,7 +75,34 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
   fetchArticles('crypto-news', 6),
   fetchArticles('stock-news', 6),
   fetchArticles('crypto-expert-insight', 6),
-  fetchArticles('stock-expert-insight', 6),
+  (async () => {
+    try {
+      const response = await fetch(`http://127.0.0.1:8090/api/v1/stock-expert?limit=6`, {
+        headers: {
+          'Accept': 'application/json',
+          'Content-Type': 'application/json'
+        }
+      });
+      if (response.ok) {
+        const data = await response.json();
+        if (data.success && data.data) {
+          return data.data.map(article => ({
+            id: article.id,
+            title: article.title,
+            summary: article.summary,
+            source: article.author?.name || "AI アナリスト",
+            created_at: article.createdAt || article.publishedAt,
+            view_count: article.viewCount || 0,
+            category: article.market || "市場分析",
+            slug: article.slug
+          }));
+        }
+      }
+    } catch (error) {
+      console.error('Failed to fetch stock expert:', error);
+    }
+    return [];
+  })(),
   fetchIndividualAnalysis('crypto', 6),
   fetchIndividualAnalysis('stock', 6)
 ]);
@@ -86,14 +113,9 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
   <HeroAI />
   
   <main class="main-content">
-    <!-- 悬浮科技元素 -->
+    <!-- 简化的装饰元素 -->
     <div class="tech-decorations">
       <div class="scan-line"></div>
-      <div class="hex-pattern hex-1"></div>
-      <div class="hex-pattern hex-2"></div>
-      <div class="hex-pattern hex-3"></div>
-      <div class="data-stream-1"></div>
-      <div class="data-stream-2"></div>
     </div>
     
     <div class="container">
@@ -123,7 +145,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         <div class="tab-content active" id="news-crypto">
           <div class="media-grid">
             {cryptoNews.map((article, index) => (
-              <a href={`/crypto-news/${article.id}`} class="media-card glass" style={`animation-delay: ${index * 0.1}s`}>
+              <a href={`/crypto-news/${article.id}`} class="media-card glass fade-in" style={`animation-delay: ${index * 0.1}s`}>
                 <div class="card-decoration"></div>
                 <div class="card-header">
                   <div class="card-icon crypto-icon">
@@ -169,7 +191,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         <div class="tab-content" id="news-stock">
           <div class="media-grid">
             {stockNews.map((article, index) => (
-              <a href={`/stocks-news/${article.id}`} class="media-card glass" style={`animation-delay: ${index * 0.1}s`}>
+              <a href={`/stocks-news/${article.id}`} class="media-card glass fade-in" style={`animation-delay: ${index * 0.1}s`}>
                 <div class="card-decoration"></div>
                 <div class="card-header">
                   <div class="card-icon stock-icon">
@@ -238,7 +260,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         <div class="tab-content active" id="expert-crypto">
           <div class="media-grid">
             {cryptoExpert.map((article, index) => (
-              <a href={`/crypto-expert-insight/${article.id}`} class="media-card glass" style={`animation-delay: ${index * 0.1}s`}>
+              <a href={`/crypto-expert-insight/${article.id}`} class="media-card glass fade-in" style={`animation-delay: ${index * 0.1}s`}>
                 <div class="card-decoration"></div>
                 <div class="card-header">
                   <div class="card-icon expert-icon">
@@ -284,7 +306,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         <div class="tab-content" id="expert-stock">
           <div class="media-grid">
             {stockExpert.map((article, index) => (
-              <a href={`/stock-expert-insight/${article.id}`} class="media-card glass" style={`animation-delay: ${index * 0.1}s`}>
+              <a href={`/stock-expert-insight/${article.id}`} class="media-card glass fade-in" style={`animation-delay: ${index * 0.1}s`}>
                 <div class="card-decoration"></div>
                 <div class="card-header">
                   <div class="card-icon expert-icon">
@@ -353,7 +375,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         <div class="tab-content active" id="analysis-crypto">
           <div class="media-grid">
             {cryptoAnalysis.map((article, index) => (
-              <a href={`/crypto-individual/${article.id}`} class="media-card glass" style={`animation-delay: ${index * 0.1}s`}>
+              <a href={`/crypto-individual/${article.id}`} class="media-card glass fade-in" style={`animation-delay: ${index * 0.1}s`}>
                 <div class="card-decoration"></div>
                 <div class="card-header">
                   <div class="card-icon analysis-icon">
@@ -399,7 +421,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         <div class="tab-content" id="analysis-stock">
           <div class="media-grid">
             {stockAnalysis.map((article, index) => (
-              <a href={`/stock-individual/${article.id}`} class="media-card glass" style={`animation-delay: ${index * 0.1}s`}>
+              <a href={`/stock-individual/${article.id}`} class="media-card glass fade-in" style={`animation-delay: ${index * 0.1}s`}>
                 <div class="card-decoration"></div>
                 <div class="card-header">
                   <div class="card-icon analysis-icon">
@@ -453,154 +475,9 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
     overflow: hidden;
   }
 
-  .main-content::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.5), transparent);
-    box-shadow: 0 0 20px rgba(31, 111, 235, 0.5);
-    z-index: 1;
-  }
-
-  .main-content::after {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background-image:
-      /* 浮动圆形粒子 */
-      radial-gradient(circle 3px at 10% 20%, rgba(31, 111, 235, 0.3), transparent),
-      radial-gradient(circle 2px at 85% 15%, rgba(137, 87, 229, 0.3), transparent),
-      radial-gradient(circle 2px at 20% 60%, rgba(35, 134, 54, 0.3), transparent),
-      radial-gradient(circle 3px at 90% 70%, rgba(245, 158, 11, 0.3), transparent),
-      radial-gradient(circle 2px at 50% 40%, rgba(31, 111, 235, 0.3), transparent),
-      radial-gradient(circle 2px at 70% 85%, rgba(137, 87, 229, 0.3), transparent),
-      radial-gradient(circle 3px at 30% 90%, rgba(35, 134, 54, 0.3), transparent),
-      /* 网格线 */
-      linear-gradient(rgba(31, 111, 235, 0.02) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(31, 111, 235, 0.02) 1px, transparent 1px);
-    background-size: 
-      100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%, 100% 100%,
-      100px 100px, 100px 100px;
-    background-position: 0 0;
-    animation: particleFloat 20s ease-in-out infinite, gridMove 40s linear infinite;
-    pointer-events: none;
-    z-index: 0;
-  }
-
-  @keyframes particleFloat {
-    0%, 100% { opacity: 0.3; }
-    50% { opacity: 0.7; }
-  }
-
-  @keyframes gridMove {
-    0% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0; }
-    100% { background-position: 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 0 0, 100px 100px, 100px 100px; }
-  }
-
-  /* 悬浮科技装饰元素 */
+  /* 移除所有背景装饰以提升滚动性能 */
   .tech-decorations {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    pointer-events: none;
-    z-index: 0;
-    overflow: hidden;
-  }
-
-  .scan-line {
-    position: absolute;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.6), transparent);
-    box-shadow: 0 0 20px rgba(31, 111, 235, 0.8);
-    animation: scanDown 10s linear infinite;
-  }
-
-  @keyframes scanDown {
-    0% { top: 0; opacity: 0; }
-    10% { opacity: 1; }
-    90% { opacity: 1; }
-    100% { top: 100%; opacity: 0; }
-  }
-
-  .hex-pattern {
-    position: absolute;
-    width: 100px;
-    height: 100px;
-    border: 2px solid rgba(31, 111, 235, 0.2);
-    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
-    animation: hexFloat 15s ease-in-out infinite;
-  }
-
-  .hex-1 {
-    top: 10%;
-    right: 15%;
-    animation-delay: 0s;
-  }
-
-  .hex-2 {
-    top: 50%;
-    left: 10%;
-    animation-delay: 5s;
-    border-color: rgba(137, 87, 229, 0.2);
-  }
-
-  .hex-3 {
-    bottom: 20%;
-    right: 20%;
-    animation-delay: 10s;
-    border-color: rgba(35, 134, 54, 0.2);
-  }
-
-  @keyframes hexFloat {
-    0%, 100% { 
-      transform: translateY(0) rotate(0deg);
-      opacity: 0.3;
-    }
-    50% { 
-      transform: translateY(-30px) rotate(180deg);
-      opacity: 0.8;
-    }
-  }
-
-  .data-stream-1,
-  .data-stream-2 {
-    position: absolute;
-    width: 2px;
-    height: 100%;
-    background: linear-gradient(180deg, 
-      transparent, 
-      rgba(31, 111, 235, 0.4) 50%, 
-      transparent);
-    animation: streamFlow 8s linear infinite;
-  }
-
-  .data-stream-1 {
-    left: 25%;
-    animation-delay: 0s;
-  }
-
-  .data-stream-2 {
-    right: 30%;
-    animation-delay: 4s;
-    background: linear-gradient(180deg, 
-      transparent, 
-      rgba(137, 87, 229, 0.4) 50%, 
-      transparent);
-  }
-
-  @keyframes streamFlow {
-    0% { transform: translateY(-100%); }
-    100% { transform: translateY(100%); }
+    display: none;
   }
 
   .container {
@@ -618,14 +495,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
   }
 
   .section-block::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 3px;
-    height: 60px;
-    background: linear-gradient(180deg, rgba(31, 111, 235, 0.8), transparent);
-    box-shadow: 0 0 10px rgba(31, 111, 235, 0.6);
+    display: none;
   }
 
   .section-header {
@@ -636,15 +506,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
   }
 
   .section-header::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 80px;
-    height: 3px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.6), transparent);
-    box-shadow: 0 0 10px rgba(31, 111, 235, 0.5);
+    display: none;
   }
 
   .section-title {
@@ -656,25 +518,16 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
     align-items: center;
     justify-content: center;
     gap: 1rem;
-    text-shadow: 0 0 30px rgba(31, 111, 235, 0.4);
   }
 
   .section-title i {
     color: var(--accent-primary);
-    filter: drop-shadow(0 0 10px rgba(31, 111, 235, 0.8));
-    animation: iconPulse 3s ease-in-out infinite;
-  }
-
-  @keyframes iconPulse {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.1); }
   }
 
   .section-description {
     font-size: 1.1rem;
     color: var(--text-secondary);
     line-height: 1.6;
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   }
 
   /* 标签切换 */
@@ -687,14 +540,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
   }
 
   .tabs::after {
-    content: '';
-    position: absolute;
-    bottom: -10px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 200px;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.3), transparent);
+    display: none;
   }
 
   .tab-btn {
@@ -706,46 +552,28 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
     font-size: 1rem;
     font-weight: 600;
     cursor: pointer;
-    transition: all var(--transition-normal);
+    transition: all 0.2s ease;
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    backdrop-filter: blur(15px);
     position: relative;
     overflow: hidden;
   }
 
   .tab-btn::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: -100%;
-    width: 100%;
-    height: 100%;
-    background: linear-gradient(90deg, transparent, rgba(31, 111, 235, 0.2), transparent);
-    transition: left 0.5s;
-  }
-
-  .tab-btn:hover::before {
-    left: 100%;
+    display: none;
   }
 
   .tab-btn:hover {
     border-color: rgba(31, 111, 235, 0.6);
     color: var(--text-primary);
     transform: translateY(-2px);
-    box-shadow: 0 4px 20px rgba(31, 111, 235, 0.3);
   }
 
   .tab-btn.active {
     background: var(--gradient-primary);
     border-color: rgba(31, 111, 235, 0.8);
     color: var(--text-primary);
-    box-shadow: 
-      0 4px 20px rgba(31, 111, 235, 0.5),
-      0 0 40px rgba(31, 111, 235, 0.3),
-      inset 0 1px 0 rgba(255, 255, 255, 0.3);
-    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
   }
 
   /* 标签内容 */
@@ -777,44 +605,33 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
     margin-bottom: 2rem;
   }
 
-  /* 媒体卡片 - 简化设计 */
+  /* 媒体卡片 - 极简设计提升性能 */
   .media-card {
     position: relative;
     padding: 2rem;
     border-radius: var(--border-radius-xl);
-    backdrop-filter: blur(12px);
-    background: rgba(22, 27, 34, 0.6);
+    background: rgba(22, 27, 34, 0.8);
     border: 1px solid rgba(255, 255, 255, 0.1);
     text-decoration: none;
     display: flex;
     flex-direction: column;
-    transition: all var(--transition-normal);
+    transition: transform 0.2s ease, border-color 0.2s ease;
     user-select: text;
     -webkit-user-select: text;
     -moz-user-select: text;
     -ms-user-select: text;
-    animation: fadeInUp 0.6s ease-out;
     overflow: hidden;
-    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
     min-height: 320px;
+    will-change: transform;
   }
 
-  @keyframes fadeInUp {
-    from {
-      opacity: 0;
-      transform: translateY(30px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
+  .media-card.fade-in {
+    animation: none;
   }
 
   .media-card:hover {
-    transform: translateY(-8px);
+    transform: translateY(-4px);
     border-color: var(--accent-primary);
-    box-shadow: 0 12px 32px rgba(31, 111, 235, 0.4);
-    background: rgba(22, 27, 34, 0.8);
   }
 
   .card-decoration {
@@ -852,22 +669,18 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
 
   .crypto-icon {
     background: var(--gradient-bull);
-    box-shadow: 0 4px 12px rgba(35, 134, 54, 0.3);
   }
 
   .stock-icon {
     background: var(--gradient-primary);
-    box-shadow: 0 4px 12px rgba(31, 111, 235, 0.3);
   }
 
   .expert-icon {
     background: var(--gradient-gold);
-    box-shadow: 0 4px 12px rgba(245, 158, 11, 0.3);
   }
 
   .analysis-icon {
     background: var(--gradient-bear);
-    box-shadow: 0 4px 12px rgba(218, 54, 51, 0.3);
   }
 
   .card-category {
@@ -942,26 +755,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
   }
 
   .card-arrow {
-    position: absolute;
-    bottom: 2rem;
-    right: 2rem;
-    width: 40px;
-    height: 40px;
-    background: var(--gradient-primary);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: var(--text-primary);
-    opacity: 0;
-    transform: translateX(-10px);
-    transition: all var(--transition-normal);
-    box-shadow: 0 4px 12px rgba(31, 111, 235, 0.4);
-  }
-
-  .media-card:hover .card-arrow {
-    opacity: 1;
-    transform: translateX(0);
+    display: none;
   }
 
   /* 查看更多按钮 */
@@ -980,17 +774,15 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
     color: var(--text-primary);
     font-weight: 600;
     text-decoration: none;
-    transition: all var(--transition-normal);
-    box-shadow: 0 4px 16px rgba(31, 111, 235, 0.3);
+    transition: transform 0.2s ease;
   }
 
   .view-more-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 24px rgba(31, 111, 235, 0.5);
   }
 
   .view-more-btn i {
-    transition: transform var(--transition-normal);
+    transition: transform 0.2s ease;
   }
 
   .view-more-btn:hover i {
@@ -1050,7 +842,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
 </style>
 
 <script>
-  // 标签切换功能
+  // 标签切换功能 - 简化版
   document.addEventListener('DOMContentLoaded', () => {
     const allSections = document.querySelectorAll('.section-block');
     
@@ -1075,5 +867,7 @@ const [cryptoNews, stockNews, cryptoExpert, stockExpert, cryptoAnalysis, stockAn
         });
       });
     });
+
+    // 移除懒加载动画以提升性能
   });
 </script>

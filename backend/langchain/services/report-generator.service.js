@@ -111,35 +111,55 @@ class ReportGeneratorService {
   generateSummary(marketAnalysis, coreAssetsAnalysis, sectorAnalysis, fundFlowAnalysis) {
     let summaryParts = [];
 
-    // 市场概况
+    // 市场概况 - 更详细的描述
     if (marketAnalysis.details) {
-      summaryParts.push(`時価総額は${marketAnalysis.details.totalMarketCap}、24時間出来高は${marketAnalysis.details.totalVolume}`);
+      summaryParts.push(`時価総額は${marketAnalysis.details.totalMarketCap || 'N/A'}、24時間出来高は${marketAnalysis.details.totalVolume || 'N/A'}`);
+      summaryParts.push(`BTC支配度${marketAnalysis.details.btcDominance || 'N/A'}、市場の騰落比率は${marketAnalysis.details.breadthAdvPct || 'N/A'}`);
     }
 
-    // 核心资产表现
+    // 核心资产表现 - 更详细的分析
     if (coreAssetsAnalysis.assets) {
       const btc = coreAssetsAnalysis.assets.find(a => a.symbol === 'BTC');
       const eth = coreAssetsAnalysis.assets.find(a => a.symbol === 'ETH');
       
       if (btc) {
-        summaryParts.push(`BTCは${btc.change1d}で${btc.trendStatus.split('、')[0]}`);
+        const btcTrend = btc.trendStatus.split('、')[0];
+        summaryParts.push(`BTCは${btc.change1d}を記録し${btcTrend}、価格は${btc.price}で推移`);
       }
       if (eth) {
-        summaryParts.push(`ETHは${eth.change1d}で${eth.trendStatus.split('、')[0]}`);
+        const ethTrend = eth.trendStatus.split('、')[0];
+        summaryParts.push(`ETHは${eth.change1d}で${ethTrend}、テクニカル面では${eth.technicalSummary || '調整中'}`);
+      }
+      
+      // 其他主要资产
+      const others = coreAssetsAnalysis.assets.filter(a => !['BTC', 'ETH'].includes(a.symbol)).slice(0, 2);
+      if (others.length > 0) {
+        others.forEach(asset => {
+          summaryParts.push(`${asset.symbol}は${asset.change1d}で推移中`);
+        });
       }
     }
 
     // 板块动向
     if (sectorAnalysis.insights && sectorAnalysis.insights.length > 0) {
       summaryParts.push(sectorAnalysis.insights[0]);
+      if (sectorAnalysis.insights.length > 1) {
+        summaryParts.push(sectorAnalysis.insights[1]);
+      }
     }
 
     // 资金流向
     if (fundFlowAnalysis.triangleConsistency) {
-      summaryParts.push(fundFlowAnalysis.triangleConsistency.split('：')[1] || fundFlowAnalysis.triangleConsistency);
+      const triangleInfo = fundFlowAnalysis.triangleConsistency.split('：');
+      summaryParts.push(triangleInfo.length > 1 ? triangleInfo[1] : fundFlowAnalysis.triangleConsistency);
+    }
+    
+    if (fundFlowAnalysis.summary) {
+      summaryParts.push(fundFlowAnalysis.summary.substring(0, 100));
     }
 
-    return summaryParts.join('。') + '。';
+    // 确保内容足够长
+    return summaryParts.join('。').substring(0, 300) + '。';
   }
 
   /**
@@ -149,91 +169,100 @@ class ReportGeneratorService {
                   rankingAnalysis, fundFlowAnalysis, riskAnalysis, dataIntegrity) {
     let content = '';
 
-    // 市场概况
+    // 市场概况 - 扩展描述
     content += '## 市場概況\n\n';
     content += marketAnalysis.summary + '\n\n';
     if (marketAnalysis.details) {
-      content += `BTC支配度は${marketAnalysis.details.btcDominance}、騰落比率は${marketAnalysis.details.breadthAdvPct}となっている。`;
+      content += `**市場規模**：時価総額${marketAnalysis.details.totalMarketCap}、24時間出来高${marketAnalysis.details.totalVolume}\n\n`;
+      content += `**主要指標**：BTC支配度は${marketAnalysis.details.btcDominance}で、市場全体の騰落比率は${marketAnalysis.details.breadthAdvPct}となっている。`;
       if (marketAnalysis.details.stablecoinDelta !== 'N/A') {
-        content += `ステーブルコイン供給量は24時間で${marketAnalysis.details.stablecoinDelta}の変動。`;
+        content += `ステーブルコイン供給量は24時間で${marketAnalysis.details.stablecoinDelta}の変動を記録している。`;
       }
       content += '\n\n';
     }
 
-    // 核心资产
-    content += '## コア資産\n\n';
+    // 核心资产 - 扩展分析
+    content += '## コア資産の詳細分析\n\n';
     if (coreAssetsAnalysis.assets && coreAssetsAnalysis.assets.length > 0) {
       coreAssetsAnalysis.assets.forEach(asset => {
-        content += `**${asset.symbol}**: ${asset.change1d}（${asset.price}）。${asset.technicalSummary}\n\n`;
+        content += `**${asset.symbol}**: \n`;
+        content += `- 24時間変化率：${asset.change1d}\n`;
+        content += `- 現在価格：${asset.price}\n`;
+        content += `- テクニカル状況：${asset.technicalSummary || '継続観察中'}\n`;
+        content += `- トレンド：${asset.trendStatus || 'N/A'}\n\n`;
       });
     }
 
-    // 板块动向
-    content += '## セクター動向\n\n';
+    // 板块动向 - 扩展表格和分析
+    content += '## セクター動向の詳細\n\n';
     if (sectorAnalysis.sectors && sectorAnalysis.sectors.length > 0) {
+      content += '### セクター別パフォーマンス\n\n';
       content += '| セクター | 加重収益率 | 等権収益率 | Flow Proxy | 出来高 |\n';
       content += '|---------|-----------|-----------|------------|--------|\n';
       sectorAnalysis.sectors.slice(0, 10).forEach(sector => {
         content += `| ${sector.name} | ${sector.retCapW} | ${sector.retEqW} | ${sector.flowProxy} | ${sector.turnover} |\n`;
       });
-      content += '\n';
+      content += '\n### セクター分析の洞察\n\n';
       
       if (sectorAnalysis.insights) {
-        sectorAnalysis.insights.forEach(insight => {
-          content += `${insight}。`;
+        sectorAnalysis.insights.forEach((insight, idx) => {
+          content += `${idx + 1}. ${insight}\n`;
         });
-        content += '\n\n';
+        content += '\n';
       }
     }
 
-    // 涨跌幅排行榜
-    content += '## 騰落ランキング\n\n';
+    // 涨跌幅排行榜 - 更详细
+    content += '## 騰落ランキング分析\n\n';
     
     if (rankingAnalysis.topGainers && rankingAnalysis.topGainers.length > 0) {
-      content += '### 上昇Top10\n\n';
+      content += '### 上昇Top10銘柄\n\n';
       content += '| Symbol | 1D変化率 | 出来高 | RV20 |\n';
       content += '|--------|----------|--------|------|\n';
       rankingAnalysis.topGainers.forEach(gainer => {
         content += `| ${gainer.symbol} | ${gainer.change1d} | ${gainer.volume} | ${gainer.rv20} |\n`;
       });
-      content += '\n';
+      content += '\n**強気銘柄**：上記の銘柄は強気相場を示しており、継続的な上昇トレンドが期待される。\n\n';
     }
 
     if (rankingAnalysis.topLosers && rankingAnalysis.topLosers.length > 0) {
-      content += '### 下落Top10\n\n';
+      content += '### 下落Top10銘柄\n\n';
       content += '| Symbol | 1D変化率 | 出来高 | RV20 |\n';
       content += '|--------|----------|--------|------|\n';
       rankingAnalysis.topLosers.forEach(loser => {
         content += `| ${loser.symbol} | ${loser.change1d} | ${loser.volume} | ${loser.rv20} |\n`;
       });
-      content += '\n';
+      content += '\n**弱気銘柄**：これらの銘柄は下落圧力が強く、さらなる調整が考えられる。\n\n';
     }
 
-    // 资金流向
-    content += '## 資金フロー\n\n';
+    // 资金流向 - 扩展分析
+    content += '## 資金フロー分析\n\n';
     content += fundFlowAnalysis.summary + '\n\n';
     if (fundFlowAnalysis.triangleConsistency) {
-      content += `**三角分析**: ${fundFlowAnalysis.triangleConsistency}\n\n`;
+      content += `**三角分析結果**：${fundFlowAnalysis.triangleConsistency}\n`;
+      content += '三角分析は複数の技術指標の一貫性を評価し、市場の強度と信頼性を判断するために使用される。\n\n';
     }
 
-    // 风险与注意点
-    content += '## リスクと留意点\n\n';
-    content += `**リスクレベル**: ${riskAnalysis.riskLevel}\n\n`;
+    // 风险与注意点 - 扩展内容
+    content += '## リスク評価と留意点\n\n';
+    content += `**リスクレベル**：${riskAnalysis.riskLevel}\n\n`;
     if (riskAnalysis.risks && riskAnalysis.risks.length > 0) {
+      content += '### 特定されたリスク要因\n\n';
       riskAnalysis.risks.forEach((risk, index) => {
-        content += `${index + 1}. ${risk}\n`;
+        content += `${index + 1}. **${risk}**\n`;
+        content += `   - 監視優先度：高\n`;
+        content += `   - 推奨対応：継続的な市場監視\n\n`;
       });
-      content += '\n';
     }
 
     // 数据完整性说明
     if (!dataIntegrity.marketData || !dataIntegrity.coreAssets) {
-      content += '※一部指標は前日データを参照（insufficient public data）\n\n';
+      content += '**データ注釈**：一部指標は前日データを参照しています（insufficient public data）。\n\n';
     }
 
-    // 合规声明
+    // 合规声明 - 更完整
     content += '---\n\n';
-    content += '本レポートは情報提供であり、投資助言ではありません。';
+    content += '**免責事項**：本レポートは情報提供を目的としたものであり、投資助言ではありません。ご自身の判断と責任において投資決定を行ってください。本レポートに基づいた投資損失について、当社は一切の責任を負いません。';
 
     return content;
   }

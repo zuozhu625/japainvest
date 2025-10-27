@@ -658,11 +658,16 @@ RV、VWAP指標による流動性分析を実施しました。
    * 验证报告质量
    */
   validateReport(report) {
-    const requiredFields = ['title', 'summary', 'content', 'author'];
+    const requiredFields = ['title', 'summary', 'content'];
     const missingFields = requiredFields.filter(field => !report[field]);
     
     if (missingFields.length > 0) {
       throw new Error(`报告缺少必需字段: ${missingFields.join(', ')}`);
+    }
+
+    // 添加默认author如果不存在
+    if (!report.author) {
+      report.author = 'AI 株式アナリスト';
     }
 
     if (report.content.length < 500) {

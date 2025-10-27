@@ -15,6 +15,10 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '1G',
+      max_restarts: 10,              // 最多重启10次
+      min_uptime: '30s',              // 运行30秒以上才算成功启动
+      listen_timeout: 5000,           // 监听超时5秒
+      kill_timeout: 5000,             // 杀死超时5秒
       env: {
         NODE_ENV: 'production',
         HOST: '0.0.0.0',
@@ -33,6 +37,10 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 10,              // 最多重启10次
+      min_uptime: '30s',              // 运行30秒以上才算成功启动
+      listen_timeout: 5000,           // 监听超时5秒
+      kill_timeout: 5000,             // 杀死超时5秒
       env: {
         NODE_ENV: 'production',
         PORT: 8090
@@ -52,6 +60,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8094
@@ -69,6 +79,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production'
       },
@@ -87,6 +99,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8091
@@ -104,6 +118,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8092
@@ -123,6 +139,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8095
@@ -140,6 +158,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8096
@@ -157,6 +177,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8097
@@ -174,6 +196,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8098
@@ -193,6 +217,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8099
@@ -210,6 +236,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '500M',
+      max_restarts: 5,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production',
         PORT: 8100
@@ -229,6 +257,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '200M',
+      max_restarts: 3,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production'
       },
@@ -245,6 +275,8 @@ module.exports = {
       autorestart: true,
       watch: false,
       max_memory_restart: '200M',
+      max_restarts: 3,
+      min_uptime: '20s',
       env: {
         NODE_ENV: 'production'
       },
